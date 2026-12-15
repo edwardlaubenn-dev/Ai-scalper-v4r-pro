@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<title>AI SCALPER ELITE — Screenshot Analyst</title>
+<style>
+:root{
+  --bg:#080b12;--panel:#111722;--panel2:#0d131d;--line:#263244;
+  --gold:#e8b84e;--text:#eef2f8;--muted:#91a0b5;
+  --green:#22c98a;--red:#ff6474;--blue:#66aaff;--orange:#ffb454;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+header{padding:20px 15px 15px;text-align:center;border-bottom:1px solid var(--line);background:#0b1019}
+h1{margin:0;color:var(--gold);font-size:22px;letter-spacing:1px}
+.sub{margin-top:7px;color:var(--muted);font-size:12px}
+main{width:min(900px,100%);margin:auto;padding:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px}
+h2{font-size:15px;margin:0 0 13px;color:var(--gold)}
+label{display:block;color:var(--muted);font-size:12px;margin:11px 0 6px}
+input,select,textarea{
+ width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);
+ background:#090f18;color:var(--text);font-size:14px;outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.filebox{border:1px dashed #53627a;padding:13px;border-radius:10px;background:#0b111b}
+.preview{width:100%;max-height:260px;object-fit:contain;background:#05080d;border-radius:8px;margin-top:10px;display:none}
+button{border:0;border-radius:10px;padding:14px 16px;font-weight:bold;font-size:14px;cursor:pointer}
+.primary{width:100%;background:var(--gold);color:#15100a;margin-top:14px}
+.secondary{background:#202b3a;color:var(--text);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hint{color:var(--muted);font-size:11px;line-height:1.5;margin-top:7px}
+.status{padding:11px;border-radius:9px;background:#0b111b;color:var(--muted);font-size:12px;margin-top:12px}
+.result{display:none}
+.decision{font-size:30px;font-weight:900;letter-spacing:1px;margin:4px 0}
+.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--orange)}
+.score{font-size:12px;color:var(--muted)}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.level{background:#0a111b;border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0}
+.level small{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}
+.level b{font-size:14px;overflow-wrap:anywhere}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.detail{background:#0a111b;border:1px solid var(--line);padding:11px;border-radius:9px}
+.detail b{font-size:12px;color:var(--gold);display:block;margin-bottom:6px}
+.detail span{font-size:12px;color:#d5dce7;line-height:1.5;white-space:pre-wrap}
+.notice{font-size:11px;color:var(--muted);line-height:1.55}
+.badge{display:inline-block;padding:5px 8px;border:1px solid var(--line);border-radius:20px;font-size:10px;color:var(--muted);margin:3px 3px 3px 0}
+footer{text-align:center;color:#6f7c90;font-size:10px;padding:12px 8px 25px}
+@media(max-width:600px){
+ .grid,.details{grid-template-columns:1fr}
+ .levels{grid-template-columns:1fr 1fr}
+ h1{font-size:19px}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>AI SCALPER ELITE</h1>
+ <div class="sub">SCREENSHOT MARKET ANALYST · M5 EXECUTION · PAPER / MANUAL ONLY</div>
+</header>
+
+<main>
+ <section class="panel">
+  <h2>01 · Chart information</h2>
+  <div class="grid">
+   <div>
+    <label>Market / symbol</label>
+    <input id="symbol" value="BTCUSDT" placeholder="e.g. BTCUSDT or EURUSD">
+   </div>
+   <div>
+    <label>Current price (recommended)</label>
+    <input id="price" type="number" step="any" placeholder="Enter the latest visible price">
+   </div>
+  </div>
+  <label>Execution timeframe</label>
+  <input value="M5 — fixed execution timeframe" disabled>
+  <div class="hint">Upload a screenshot of the M5 chart. The bot uses M5 for the signal. It will not treat an M15 or H1 screenshot as an M5 entry chart.</div>
+ </section>
+
+ <section class="panel">
+  <h2>02 · Upload your M5 screenshot</h2>
+  <div class="filebox">
+   <label for="mainImage">Main chart screenshot — required</label>
+   <input id="mainImage" type="file" accept="image/png,image/jpeg,image/webp">
+   <img id="mainPreview" class="preview" alt="M5 chart preview">
+  </div>
+  <div class="hint">Show as many candles as practical, the price scale, symbol and M5 timeframe. Avoid cropped or blurry charts. Around 50–100 visible candles is useful when your chart allows it.</div>
+
+  <div class="filebox" style="margin-top:12px">
+   <label for="contextImage">Optional higher-timeframe screenshot</label>
+   <div class="grid">
+    <select id="contextTimeframe">
+     <option value="M15">M15 context</option>
+     <option value="H1">H1 context</option>
+     <option value="H4">H4 context</option>
+    </select>
+    <input id="contextImage" type="file" accept="image/png,image/jpeg,image/webp">
+   </div>
+   <img id="contextPreview" class="preview" alt="Context chart preview">
+   <div class="hint">Optional. This helps assess the broader trend. M5 remains the entry timeframe.</div>
+  </div>
+
+  <label>Extra note (optional)</label>
+  <textarea id="notes" rows="2" placeholder="For example: price is near yesterday's high."></textarea>
+ </section>
+
+ <section class="panel">
+  <h2>03 · AI connection</h2>
+  <label>Cloudflare Worker URL</label>
+  <input id="workerUrl" placeholder="Paste your Worker URL here after creating it">
+  <button class="secondary" style="width:100%;margin-top:9px" id="saveUrl">SAVE WORKER URL</button>
+  <div class="hint">The Gemini API key belongs in the Cloudflare Worker secret, never in this page or your GitHub repository.</div>
+  <button class="primary" id="analyse">ANALYSE SCREENSHOT</button>
+  <div class="status" id="status">Ready. Upload an M5 chart screenshot to begin.</div>
+ </section>
+
+ <section class="panel result" id="result">
+  <h2>04 · Analysis result</h2>
+  <div id="decision" class="decision wait">WAIT</div>
+  <div class="score" id="score">Evidence score: —</div>
+  <div style="margin-top:9px" id="setupBadges"></div>
+  <div class="levels">
+   <div class="level"><small>ENTRY ZONE</small><b id="entry">—</b></div>
+   <div class="level"><small>STOP LOSS</small><b id="sl">—</b></div>
+   <div class="level"><small>TP1</small><b id="tp1">—</b></div>
+   <div class="level"><small>TP2 / TP3</small><b id="tp23">—</b></div>
+  </div>
+  <div class="detail" style="margin-bottom:9px">
+   <b>Why this decision?</b><span id="reason">—</span>
+  </div>
+  <div class="details">
+   <div class="detail"><b>Six-candle reading</b><span id="six">—</span></div>
+   <div class="detail"><b>Candlestick patterns</b><span id="patterns">—</span></div>
+   <div class="detail"><b>Market structure / BOS / CHoCH</b><span id="structure">—</span></div>
+   <div class="detail"><b>Trend continuation</b><span id="continuation">—</span></div>
+   <div class="detail"><b>Liquidity-sweep reversal</b><span id="reversal">—</span></div>
+   <div class="detail"><b>Order Block (OB)</b><span id="ob">—</span></div>
+   <div class="detail"><b>Fair Value Gap (FVG)</b><span id="fvg">—</span></div>
+   <div class="detail"><b>Confirmation / invalidation</b><span id="confirm">—</span></div>
+   <div class="detail"><b>Chart quality</b><span id="quality">—</span></div>
+   <div class="detail"><b>Missing information / risks</b><span id="missing">—</span></div>
+  </div>
+  <div class="notice" style="margin-top:12px" id="disclaimer"></div>
+ </section>
+
+ <section class="panel">
+  <h2>How to use it</h2>
+  <div class="notice">
+   1. Open your chart and select the market you want to analyse.<br>
+   2. Set the chart to M5 and take a screenshot showing the candles and price scale.<br>
+   3. Upload that screenshot here. Add an M15 or H1 screenshot for context if available.<br>
+   4. Enter the current price if it is readable from your platform, then press Analyse.<br>
+   5. Review the evidence and trade levels. A WAIT result is valid when the chart is unclear or the setup is incomplete.
+  </div>
+ </section>
+</main>
+<footer>Educational chart analysis only · No exchange connection · No automatic orders · Signals are not guaranteed</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let mainFile = null, contextFile = null;
+
+function previewFile(inputId, previewId, assign) {
+  $(inputId).addEventListener("change", () => {
+    const file = $(inputId).files && $(inputId).files[0];
+    assign(file || null);
+    const img = $(previewId);
+    if (!file) { img.style.display="none"; img.removeAttribute("src"); return; }
+    if (!file.type.startsWith("image/")) {
+      alert("Please choose a PNG, JPEG or WebP image.");
+      assign(null); $(inputId).value=""; return;
+    }
+    img.src = URL.createObjectURL(file);
+    img.style.display="block";
+  });
+}
+previewFile("mainImage","mainPreview",f=>mainFile=f);
+previewFile("contextImage","contextPreview",f=>contextFile=f);
+
+$("workerUrl").value = localStorage.getItem("aise_worker_url") || "";
+$("saveUrl").addEventListener("click",()=>{
+  const url=$("workerUrl").value.trim();
+  if(url && !/^https:\/\/.+/i.test(url)) {
+    alert("Enter the full HTTPS Worker URL."); return;
+  }
+  localStorage.setItem("aise_worker_url",url);
+  $("status").textContent = url ? "Worker URL saved in this browser." : "Worker URL cleared.";
+});
+
+function setStatus(message){$("status").textContent=message;}
+
+async function imageToPayload(file) {
+  if (!file) return null;
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch(e) {
+    throw new Error("This browser could not read the image. Try saving the screenshot as JPG or PNG.");
+  }
+  const maxWidth=1700, scale=Math.min(1,maxWidth/bitmap.width);
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.round(bitmap.width*scale);
+  canvas.height=Math.round(bitmap.height*scale);
+  const ctx=canvas.getContext("2d");
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close && bitmap.close();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.86));
+  if(!blob) throw new Error("Could not prepare screenshot.");
+  if(blob.size>7*1024*1024) throw new Error("Image is still too large. Please crop or reduce the screenshot.");
+  const dataUrl=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(new Error("Could not read screenshot."));
+    reader.readAsDataURL(blob);
+  });
+  return {
+    mimeType:"image/jpeg",
+    data:String(dataUrl).split(",")[1]
+  };
+}
+
+function display(id,value) {
+  $(id).textContent = value===undefined || value===null || value==="" ? "Not clear from screenshot" : String(value);
+}
+function listText(value) {
+  if(Array.isArray(value)) return value.length ? value.map(x=>"• "+x).join("\n") : "None clearly identified";
+  return value || "Not clear from screenshot";
+}
+function formatPrice(value) {
+  if(value===null || value===undefined || value==="") return "Not safely readable";
+  return String(value);
+}
+function renderResult(a) {
+  $("result").style.display="block";
+  const decision=String(a.decision||"WAIT").toUpperCase();
+  const d=$("decision");
+  d.textContent=["BUY","SELL","WAIT"].includes(decision)?decision:"WAIT";
+  d.className="decision "+(decision==="BUY"?"buy":decision==="SELL"?"sell":"wait");
+  display("score", "Evidence score: "+(a.evidenceScore ?? "Not provided")+"/100 · Not a statistical win probability");
+  $("setupBadges").innerHTML="";
+  [a.setupType,a.symbolDetected,a.timeframeDetected].filter(Boolean).forEach(t=>{
+    const span=document.createElement("span");
+    span.className="badge"; span.textContent=String(t); $("setupBadges").appendChild(span);
+  });
+  display("entry",formatPrice(a.entryZone));
+  display("sl",formatPrice(a.stopLoss));
+  display("tp1",formatPrice(a.tp1));
+  display("tp23","TP2: "+formatPrice(a.tp2)+" · TP3: "+formatPrice(a.tp3));
+  display("reason",a.reason);
+  display("six",a.sixCandleRead);
+  display("patterns",listText(a.candlestickPatterns));
+  display("structure",a.marketStructure);
+  display("continuation",a.trendContinuation);
+  display("reversal",a.liquiditySweepReversal);
+  display("ob",a.orderBlock);
+  display("fvg",a.fairValueGap);
+  display("confirm", "Confirmation: "+(a.confirmation||"Not clear")+"\nInvalidation: "+(a.invalidation||"Not clear"));
+  display("quality",a.chartQuality);
+  display("missing",listText(a.missingInfo));
+  display("disclaimer",a.disclaimer||"This is an AI interpretation of the uploaded image, not a verified market feed. Check prices and levels on your trading platform before making any decision.");
+  $("result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+$("analyse").addEventListener("click", async()=>{
+  const workerUrl=$("workerUrl").value.trim().replace(/\/+$/,"");
+  if(!workerUrl) { setStatus("Add your Cloudflare Worker URL first."); $("workerUrl").focus(); return; }
+  if(!mainFile) { setStatus("Upload the M5 screenshot first."); return; }
+
+  const button=$("analyse");
+  button.disabled=true;
+  $("result").style.display="none";
+  try {
+    setStatus("Preparing screenshot...");
+    const images=[];
+    images.push({label:"MAIN M5 EXECUTION CHART",...(await imageToPayload(mainFile))});
+    if(contextFile) {
+      setStatus("Preparing higher-timeframe context screenshot...");
+      images.push({label:$("contextTimeframe").value+" CONTEXT CHART",...(await imageToPayload(contextFile))});
+    }
+    const payload={
+      symbol:$("symbol").value.trim()||"Not supplied",
+      executionTimeframe:"M5",
+      currentPrice:$("price").value.trim()||null,
+      contextTimeframe:contextFile?$("contextTimeframe").value:null,
+      notes:$("notes").value.trim(),
+      images
+    };
+    setStatus("Sending screenshot to the vision analyst. Do not close this page...");
+    const response=await fetch(workerUrl,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+    const body=await response.json().catch(()=>({error:"Worker returned an unreadable response."}));
+    if(!response.ok || !body.ok) throw new Error(body.error||("Worker error: "+response.status));
+    if(!body.analysis) throw new Error("The analyst returned no structured result.");
+    renderResult(body.analysis);
+    setStatus("Analysis complete. Upload a new screenshot for a fresh analysis.");
+  } catch(err) {
+    setStatus("Analysis failed: "+(err.message||"Unknown error"));
+  } finally {
+    button.disabled=false;
+  }
+});
+</script>
+</body>
+   </html>
