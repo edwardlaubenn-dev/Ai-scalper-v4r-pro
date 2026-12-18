@@ -1,147 +1,1094 @@
 
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080b12">
-<title>AI SCALPER ELITE AUTO</title>
-<style>
-:root{--bg:#080b12;--panel:#111827;--panel2:#0c1320;--line:#273244;--text:#edf2fb;--muted:#93a1b5;--gold:#e7bd62;--green:#35d39a;--red:#ff6f78;--blue:#78aaff;--yellow:#f4d16e}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 50% -200px,#1c2940 0%,var(--bg) 65%);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}header{padding:20px 16px 12px;max-width:1200px;margin:auto}h1{margin:0;color:var(--gold);font-size:clamp(22px,4vw,32px);letter-spacing:.7px}header p{margin:5px 0;color:var(--muted)}main{max-width:1200px;margin:auto;padding:0 14px 40px}.panel{background:linear-gradient(150deg,#121c2b,#0c1320);border:1px solid var(--line);border-radius:15px;padding:14px;margin:10px 0;box-shadow:0 9px 25px #0003}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:180px}.field{display:flex;flex-direction:column;gap:5px;min-width:130px;flex:1}.field label,.smalllabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}input,select{width:100%;background:#080e18;color:var(--text);border:1px solid #34445b;border-radius:9px;padding:11px;font:inherit;outline:none}button{border:0;border-radius:10px;padding:12px 16px;font-weight:800;letter-spacing:.4px;cursor:pointer;background:var(--gold);color:#1c1609}button:disabled{opacity:.4;cursor:not-allowed}.secondary{background:#243247;color:#eaf1ff;border:1px solid #40516a}.danger{background:#4a2029;color:#ffdfe2;border:1px solid #85404a}.good{color:var(--green)}.bad{color:var(--red)}.gold{color:var(--gold)}.muted{color:var(--muted)}.tag{display:inline-flex;border:1px solid #35445a;border-radius:20px;padding:4px 9px;font-size:11px;color:#c9d4e4}.tag.demo{border-color:#8b6c30;color:var(--gold)}.status{padding:10px 12px;background:#080e18;border:1px solid var(--line);border-radius:10px;color:var(--muted);min-height:42px}.status.good{color:var(--green)}.status.bad{color:var(--red)}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.coin{background:#0a111c;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.coin h3{font-size:14px;margin:0 0 7px;color:var(--gold)}.price{font-size:20px;font-weight:800;letter-spacing:.2px;overflow-wrap:anywhere}.coin .meta{font-size:12px;color:var(--muted);margin-top:3px}.score{font-weight:800}.meter{height:6px;background:#202c3d;border-radius:8px;overflow:hidden;margin:8px 0}.meter span{display:block;height:100%;width:0;background:var(--gold)}.trade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tradebox{background:#0a111c;border:1px solid var(--line);border-radius:11px;padding:11px}.tradebox h3{margin:0 0 6px;font-size:13px}.tradebox .big{font-size:18px;font-weight:850}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #243145;font-size:12px}th{color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}.chartbox{margin-top:12px;background:#070c14;border:1px solid #263348;border-radius:10px;padding:8px}.chartbox canvas{display:block;width:100%;height:220px}.log{height:190px;overflow:auto;background:#070c14;border:1px solid #263348;border-radius:10px;padding:9px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}.log div{padding:2px 0;border-bottom:1px solid #111a29}.warn{border-left:3px solid var(--yellow);padding:8px 10px;background:#1a1a15;color:#e9dcae;border-radius:6px;font-size:12px}.dangertext{color:#ffb2b7}.hidden{display:none}.footer{font-size:11px;color:var(--muted);text-align:center;margin-top:14px}.titleline{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}.titleline h2{font-size:16px;margin:0;color:var(--gold)}@media(max-width:820px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){header{padding-top:15px}.cards,.trade-grid{grid-template-columns:1fr}.panel{padding:12px}.field{min-width:calc(50% - 8px)}button{flex:1}}
-</style>
-</head>
-<body>
-<header>
-  <div class="row"><div class="grow"><h1>AI SCALPER ELITE</h1><p>Automatic M5 scalping · Candle-flow + Trend Continuation + Liquidity Sweep Reversal</p></div><span class="tag demo">BYBIT DEMO ONLY</span><span class="tag">M5 EXECUTION</span></div>
-</header>
-<main>
-<section class="panel">
-  <div class="titleline"><h2>Connection & automatic mode</h2><span class="tag">Real account locked</span></div>
-  <div class="row">
-    <div class="field grow"><label>Cloudflare Worker URL</label><input id="workerUrl" placeholder="https://your-worker.your-subdomain.workers.dev"></div>
-    <div class="field grow"><label>Worker access token</label><input id="appToken" type="password" placeholder="Your APP_TOKEN from Cloudflare"></div>
-  </div>
-  <div class="row" style="margin-top:10px">
-    <div class="field"><label>Market</label><select id="category"><option value="linear">USDT Perpetual Futures</option><option value="spot">Spot</option></select></div>
-    <div class="field"><label>Order amount (USDT)</label><input id="amount" type="number" min="1" max="1000" step="0.5" value="1"></div>
-    <div class="field"><label>Risk target</label><input value="0.9 ATR SL · 1.35R TP" disabled></div>
-  </div>
-  <div class="row" style="margin-top:12px">
-    <button id="connectBtn" class="secondary">TEST DEMO CONNECTION</button>
-    <button id="startBtn">START AUTOMATIC</button>
-    <button id="stopBtn" class="danger" disabled>STOP NEW ENTRIES</button>
-  </div>
-  <div id="connection" class="status" style="margin-top:10px">Not connected. Add your Worker URL and APP_TOKEN, then test the Demo connection.</div>
-  <div class="warn" style="margin-top:10px">Automatic entries and exits run while this page is open. Futures are set to 1× and use Bybit exchange-side SL/TP. Use One-Way position mode for Futures. Spot exits are monitored by this page, so keep it open. Never paste your Bybit API key or secret here.</div>
-</section>
+/**
+ * AI SCALPER ELITE — Bybit DEMO execution Worker
+ * DEMO ONLY.
+ *
+ * Required secrets:
+ * DEMO_API_KEY
+ * DEMO_API_SECRET
+ * APP_TOKEN
+ *
+ * Optional variables:
+ * ALLOWED_ORIGIN
+ * MAX_NOTIONAL_USDT (default 100)
+ */
 
-<section class="panel">
-  <div class="titleline"><h2>Live market scan</h2><span class="tag">BTC · ETH · SOL · XRP</span></div>
-  <div class="cards" id="marketCards">
-    <div class="coin"><h3>BTCUSDT</h3><div class="price">Loading…</div></div>
-    <div class="coin"><h3>ETHUSDT</h3><div class="price">Loading…</div></div>
-    <div class="coin"><h3>SOLUSDT</h3><div class="price">Loading…</div></div>
-    <div class="coin"><h3>XRPUSDT</h3><div class="price">Loading…</div></div>
-  </div>
-  <div class="chartbox"><div class="smalllabel" style="margin:2px 4px 6px">BTCUSDT · M5 · Last 60 completed candles</div><canvas id="mainChart" height=220></canvas></div>
-</section>
+const API = 'https://api-demo.bybit.com';
+const ALLOWED = new Set(['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XRPUSDT']);
+const RECV_WINDOW = '5000';
 
-<section class="panel">
-  <div class="titleline"><h2>Strategy engine</h2><span class="tag">Both strategies evaluated together</span></div>
-  <div class="trade-grid">
-    <div class="tradebox"><h3>Trend continuation</h3><div class="big" id="trendStatus">Waiting for scan</div><div class="muted" id="trendDetail">M5 structure, M15/H1 alignment, pullback and candle confirmation.</div></div>
-    <div class="tradebox"><h3>Liquidity-sweep reversal</h3><div class="big" id="sweepStatus">Waiting for scan</div><div class="muted" id="sweepDetail">Sweep, reclaim, CHoCH, rejection and flow confirmation.</div></div>
-  </div>
-  <div id="engineStatus" class="status" style="margin-top:10px">Waiting for market data.</div>
-</section>
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-<section class="panel">
-  <div class="titleline"><h2>Open bot positions</h2><span class="tag">One position per pair</span></div>
-  <div class="tablewrap"><table><thead><tr><th>Pair</th><th>Market</th><th>Side</th><th>Entry</th><th>Stop</th><th>Target</th><th>Size</th><th>Status</th></tr></thead><tbody id="positions"><tr><td colspan="8" class="muted">No bot positions recorded.</td></tr></tbody></table></div>
-</section>
+function cors(origin, env) {
+  const allowed = env.ALLOWED_ORIGIN || '*';
+  const ok = allowed === '*' || origin === allowed;
 
-<section class="panel">
-  <div class="titleline"><h2>Trade journal</h2><button id="exportBtn" class="secondary">EXPORT CSV</button></div>
-  <div class="tablewrap"><table><thead><tr><th>Time</th><th>Pair</th><th>Market</th><th>Action</th><th>Entry / Exit</th><th>Reason</th><th>Gross est. P&amp;L (fees excl.)</th></tr></thead><tbody id="journal"><tr><td colspan="7" class="muted">No completed trades yet.</td></tr></tbody></table></div>
-</section>
-
-<section class="panel">
-  <div class="titleline"><h2>Activity log</h2><button id="clearLog" class="secondary">CLEAR</button></div>
-  <div id="log" class="log"></div>
-</section>
-<div class="footer">AI SCALPER ELITE · Demo execution only · M5 entries use completed candles · M15/H1 are context only</div>
-</main>
-<script>
-'use strict';
-const SYMBOLS=['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT'];
-const STORE='ASE_AUTO_DEMO_V1';
-const $=id=>document.getElementById(id);
-const state={running:false,connected:false,seeded:false,seededPairs:{},scanning:false,category:'linear',workerUrl:'',token:'',amount:1,market:{},trades:{},lastBar:{},blocked:{},journal:[],lastContextFetch:0,timer:null,lastScan:0};
-function loadSaved(){try{const s=JSON.parse(localStorage.getItem(STORE)||'{}');state.trades=s.trades||{};state.lastBar=s.lastBar||{};state.journal=s.journal||[];state.workerUrl=s.workerUrl||'';state.category=s.category||'linear';state.amount=Number(s.amount)||1;}catch(e){} $('workerUrl').value=state.workerUrl;$('category').value=state.category;$('amount').value=state.amount;}
-function save(){localStorage.setItem(STORE,JSON.stringify({trades:state.trades,lastBar:state.lastBar,journal:state.journal,workerUrl:$('workerUrl').value.trim(),category:$('category').value,amount:Number($('amount').value)||1}));}
-function fmt(n,d=2){if(!Number.isFinite(Number(n)))return '—';return Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
-function log(msg,kind=''){const el=document.createElement('div');el.textContent=`${new Date().toLocaleTimeString()}  ${msg}`;if(kind==='bad')el.className='bad';if(kind==='good')el.className='good';$('log').prepend(el);while($('log').children.length>200)$('log').lastChild.remove();}
-function setStatus(id,msg,kind=''){const e=$(id);e.textContent=msg;e.className='status '+kind;}
-function apiBase(){return $('workerUrl').value.trim().replace(/\/$/,'');}
-async function workerCall(path,method='GET',body=null){const url=apiBase()+path;if(!apiBase())throw new Error('Enter your Cloudflare Worker URL.');const headers={'Authorization':'Bearer '+$('appToken').value.trim()};if(body){headers['Content-Type']='application/json';}const res=await fetch(url,{method,headers,...(body?{body:JSON.stringify(body)}:{})});const data=await res.json().catch(()=>({}));if(!res.ok||data.ok===false)throw new Error(data.error||`Worker HTTP ${res.status}`);return data;}
-async function connect(){try{const url=apiBase();if(!url)throw new Error('Enter your Worker URL.');const h=await fetch(url+'/health');const d=await h.json();if(!h.ok||!d.ok||d.mode!=='BYBIT DEMO ONLY')throw new Error('Worker did not confirm Demo-only mode.');await workerCall(`/status?category=${$('category').value}&symbol=BTCUSDT`);state.connected=true;setStatus('connection','Connected to Bybit Demo Worker. Real-account execution is disabled.','good');log('Demo Worker connection verified.','good');return true;}catch(e){state.connected=false;setStatus('connection',e.message,'bad');log('Connection failed: '+e.message,'bad');return false;}}
-function ema(values,period){if(values.length<period)return null;const k=2/(period+1);let v=values.slice(0,period).reduce((a,b)=>a+b,0)/period;for(let i=period;i<values.length;i++)v=values[i]*k+v*(1-k);return v;}
-function atr(bars,period=14){if(bars.length<period+1)return 0;const tr=[];for(let i=1;i<bars.length;i++){const b=bars[i],p=bars[i-1];tr.push(Math.max(b.high-b.low,Math.abs(b.high-p.close),Math.abs(b.low-p.close)));}return tr.slice(-period).reduce((a,b)=>a+b,0)/Math.min(period,tr.length);}
-function candleInfo(c){const range=Math.max(1e-12,c.high-c.low),body=Math.abs(c.close-c.open),upper=c.high-Math.max(c.close,c.open),lower=Math.min(c.close,c.open)-c.low;return{range,body,upper,lower,bull:c.close>c.open,bear:c.close<c.open,closePos:(c.close-c.low)/range};}
-function patternRead(b){const n=b.length;if(n<3)return 'No clear pattern';const a=b[n-3],p=b[n-2],c=b[n-1],x=candleInfo(c),y=candleInfo(p),z=candleInfo(a);if(x.lower>x.body*1.8&&x.upper<x.body*.8&&x.closePos>.62)return 'Hammer rejection';if(x.upper>x.body*1.8&&x.lower<x.body*.8&&x.closePos<.38)return 'Shooting-star rejection';if(c.close>c.open&&p.close<p.open&&c.open<=p.close&&c.close>=p.open)return 'Bullish engulfing';if(c.close<c.open&&p.close>p.open&&c.open>=p.close&&c.close<=p.open)return 'Bearish engulfing';if(a.close<a.open&&y.body<z.body*.65&&c.close>c.open&&c.close>(a.open+a.close)/2)return 'Morning-star turn';if(a.close>a.open&&y.body<z.body*.65&&c.close<c.open&&c.close<(a.open+a.close)/2)return 'Evening-star turn';if(x.body/x.range<.16)return 'Indecision / doji';return x.bull?'Bullish close':'Bearish close';}
-function flowRead(b){const six=b.slice(-6);let bulls=0,bears=0,bodySum=0,rangeSum=0,upper=0,lower=0;for(const c of six){const x=candleInfo(c);if(x.bull)bulls++;else if(x.bear)bears++;bodySum+=x.body;rangeSum+=x.range;upper+=x.upper;lower+=x.lower;}const net=(six[5].close-six[0].open);return{bulls,bears,net,bodyAvg:bodySum/6,rangeAvg:rangeSum/6,upper,lower,dir:bulls>=4&&net>0?'BUY':bears>=4&&net<0?'SELL':'MIXED',strength:Math.min(100,Math.round(Math.abs(net)/(atr(b)||1)*35+Math.max(bulls,bears)*8))};}
-function emaTrend(b,fast=20,slow=50){const c=b.map(x=>x.close);const ef=ema(c,fast),es=ema(c,slow);if(ef==null||es==null)return 'FLAT';return ef>es?'BUY':ef<es?'SELL':'FLAT';}
-function swing(b,n=10){const p=b.slice(-(n+1),-1);return{high:Math.max(...p.map(x=>x.high)),low:Math.min(...p.map(x=>x.low))};}
-function detectSweep(b){let out=null;const start=Math.max(12,b.length-5);for(let i=start;i<b.length-1;i++){const c=b[i],prev=b.slice(Math.max(0,i-12),i);if(prev.length<8)continue;const lo=Math.min(...prev.map(x=>x.low)),hi=Math.max(...prev.map(x=>x.high)),x=candleInfo(c);if(c.low<lo&&c.close>lo&&x.lower>x.body*1.15)out={side:'BUY',index:i,level:lo};if(c.high>hi&&c.close<hi&&x.upper>x.body*1.15)out={side:'SELL',index:i,level:hi};}return out;}
-function structure(b){const c=b[b.length-1],prior=b.slice(-9,-1);const high=Math.max(...prior.map(x=>x.high)),low=Math.min(...prior.map(x=>x.low));return{bullBOS:c.close>high,bearBOS:c.close<low,high,low};}
-function findFvg(b,side){for(let i=b.length-1;i>=Math.max(2,b.length-12);i--){const a=b[i-2],c=b[i];if(side==='BUY'&&a.high<c.low)return{low:a.high,high:c.low};if(side==='SELL'&&a.low>c.high)return{low:c.high,high:a.low};}return null;}
-function findOrderBlock(b,side){const s=structure(b);if(side==='BUY'&&!s.bullBOS)return null;if(side==='SELL'&&!s.bearBOS)return null;for(let i=b.length-2;i>=Math.max(1,b.length-8);i--){const c=b[i];if((side==='BUY'&&c.close<c.open)||(side==='SELL'&&c.close>c.open))return{low:c.low,high:c.high};}return null;}
-function scoreSetup(m5,m15,h1,ticker){
- const live=ticker.price,b=m5,cl=b.map(x=>x.close),last=b[b.length-1],prev=b[b.length-2],a=atr(b),flow=flowRead(b),pattern=patternRead(b),st=structure(b),sweep=detectSweep(b),t5=emaTrend(b,9,20),t15=emaTrend(m15),t1=emaTrend(h1),x=candleInfo(last),dist=Math.abs(live-ema(cl,20));
- const priorVol=b.slice(-21,-1).map(z=>z.volume),avgVol=priorVol.reduce((q,v)=>q+v,0)/Math.max(1,priorVol.length),volRatio=avgVol>0?last.volume/avgVol:0,volOk=volRatio>=1.05;
- const spreadOk=Number.isFinite(ticker.spreadPct)&&ticker.spreadPct<=0.10;
- let contSide=null,contScore=0,contWhy=[];
- if(t5==='BUY'&&last.close>ema(cl,20))contSide='BUY';else if(t5==='SELL'&&last.close<ema(cl,20))contSide='SELL';
- if(contSide){
-  const side=contSide,aligned=(t15===side?1:0)+(t1===side?1:0),flowAligned=side==='BUY'?flow.bulls>=4&&flow.net>0:flow.bears>=4&&flow.net<0,bos=side==='BUY'?st.bullBOS:st.bearBOS;
-  const prevEma=ema(cl.slice(0,-1),20),retest=side==='BUY'?(prev.low<=prevEma+a*.35&&last.close>prev.high*.999):(prev.high>=prevEma-a*.35&&last.close<prev.low*1.001),confirm=side==='BUY'?x.closePos>.65&&x.bull:x.closePos<.35&&x.bear;
-  contScore+=(aligned===2?22:aligned===1?14:0)+(flowAligned?18:0)+(bos?18:0)+(retest?18:0)+(confirm?12:0)+(volOk?7:0)+(dist<=a*.8?5:0);
-  contWhy=[`M5 ${side}`,`HTF ${aligned}/2`,flowAligned?'six-candle flow aligned':'flow mixed',bos?'structure break':'no fresh BOS',retest?'pullback/retest':'no clean retest',confirm?pattern:'weak close',`volume ${volRatio.toFixed(2)}x`];
- }
- let revSide=null,revScore=0,revWhy=[];
- if(sweep){
-  revSide=sweep.side;const side=revSide,after=b.slice(sweep.index+1,-1),before=b.slice(Math.max(0,sweep.index-5),sweep.index),minorHigh=after.length?Math.max(...after.map(z=>z.high)):Math.max(...before.map(z=>z.high)),minorLow=after.length?Math.min(...after.map(z=>z.low)):Math.min(...before.map(z=>z.low));
-  const choch=side==='BUY'?last.close>minorHigh:last.close<minorLow,wickReject=side==='BUY'?x.lower>x.body*1.15&&x.closePos>.58:x.upper>x.body*1.15&&x.closePos<.42,patternReject=side==='BUY'?/Hammer|Bullish engulfing|Morning-star/.test(pattern):/Shooting-star|Bearish engulfing|Evening-star/.test(pattern),rej=wickReject||patternReject,flowTurn=side==='BUY'?flow.bulls>=3&&flow.net>0:flow.bears>=3&&flow.net<0,fvg=findFvg(b,side),ob=findOrderBlock(b,side);
-  revScore=25+(choch?25:0)+(rej?15:0)+(flowTurn?12:0)+(fvg?6:0)+(ob?5:0)+((side==='BUY'?t15==='BUY'||t1==='BUY':t15==='SELL'||t1==='SELL')?5:0)+(volOk?7:0);
-  revWhy=[side+' liquidity sweep',choch?'CHoCH confirmed':'awaiting CHoCH',rej?'wick/pattern rejection':'weak rejection',flowTurn?'flow turned':'flow mixed',fvg?'FVG found':'no FVG',ob?'displacement OB found':'no qualified OB',`volume ${volRatio.toFixed(2)}x`];
- }
- const late=!(a>0)||dist>a*.95||Math.abs(live-last.close)>a*.5||!spreadOk;
- if(late){contScore=Math.min(contScore,60);revScore=Math.min(revScore,60);}
- const best=Math.max(contScore,revScore),gap=Math.abs(contScore-revScore);let side=null,strategy='WAIT',score=best,why='No valid confirmed setup';
- if(best>=75&&gap>=8&&!late){if(contScore>revScore){side=contSide;strategy='TREND CONTINUATION';why=contWhy.join(' · ');}else{side=revSide;strategy='LIQUIDITY SWEEP REVERSAL';why=revWhy.join(' · ');}}
- if(!spreadOk)why=`Skipped: spread ${Number(ticker.spreadPct).toFixed(3)}% is above 0.10%.`;else if(!side&&late)why='Skipped: price has already moved too far from the valid entry zone.';
- const fvg=side?findFvg(b,side):null,ob=side?findOrderBlock(b,side):null;
- return{side,strategy,score:Math.round(score),why,contScore:Math.round(contScore),revScore:Math.round(revScore),flow,pattern,t5,t15,t1,atr:a,last,late,fvg,ob,barStart:last.start,spreadPct:ticker.spreadPct,volRatio};
+  return {
+    'Access-Control-Allow-Origin': ok ? allowed : 'null',
+    'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type,Authorization',
+    'Access-Control-Max-Age': '86400',
+    'Vary': 'Origin'
+  };
 }
-async function getKlines(symbol,interval,category){const u=`https://api.bybit.com/v5/market/kline?category=${category}&symbol=${symbol}&interval=${interval}&limit=250`;const r=await fetch(u);const d=await r.json();if(!r.ok||d.retCode!==0)throw new Error(d.retMsg||'Market candles unavailable');const ms=Number(interval)*60000;return(d.result.list||[]).map(x=>({start:Number(x[0]),open:Number(x[1]),high:Number(x[2]),low:Number(x[3]),close:Number(x[4]),volume:Number(x[5])})).sort((a,b)=>a.start-b.start).filter(x=>x.start+ms<=Date.now());}
-async function getTicker(symbol,category){const u=`https://api.bybit.com/v5/market/tickers?category=${category}&symbol=${symbol}`;const r=await fetch(u);const d=await r.json();if(!r.ok||d.retCode!==0)throw new Error(d.retMsg||'Ticker unavailable');const t=d.result.list[0];const price=Number(t.lastPrice),bid=Number(t.bid1Price),ask=Number(t.ask1Price);return{price,bid,ask,spreadPct:bid>0&&ask>=bid?(ask-bid)/((ask+bid)/2)*100:Infinity};}
-function cardHTML(sym,m){if(!m)return `<div class="coin"><h3>${sym}</h3><div class="price">Loading…</div></div>`;const s=m.signal,cls=s.side==='BUY'?'good':s.side==='SELL'?'bad':'muted';return `<div class="coin"><h3>${sym}</h3><div class="price">${fmt(m.ticker.price,m.ticker.price<1?5:2)}</div><div class="meta">M5 flow: <b class="${m.signal.flow.dir==='BUY'?'good':m.signal.flow.dir==='SELL'?'bad':''}">${m.signal.flow.dir}</b> · ${m.signal.flow.bulls} up / ${m.signal.flow.bears} down</div><div class="meta">Pattern: ${m.signal.pattern}</div><div class="meter"><span style="width:${Math.min(100,s.score)}%"></span></div><div class="score ${cls}">${s.side||'WAIT'} · ${s.score}/100</div><div class="meta">${s.strategy}</div><div class="meta">M15 ${s.t15} · H1 ${s.t1} · Spread ${fmt(s.spreadPct,3)}%</div></div>`;}
-function paintMarkets(){ $('marketCards').innerHTML=SYMBOLS.map(s=>cardHTML(s,state.market[s])).join('');drawChart();}
-function drawChart(){const canvas=$('mainChart'),m=state.market.BTCUSDT;if(!canvas||!m||!m.m5)return;const rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,rect.width),h=220;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const bars=m.m5.slice(-60);if(!bars.length)return;const hi=Math.max(...bars.map(x=>x.high)),lo=Math.min(...bars.map(x=>x.low)),pad=12,top=12,bottom=20,range=Math.max(hi-lo,1e-9),plotH=h-top-bottom,step=(w-pad*2)/bars.length,bw=Math.max(2,step*.58);ctx.strokeStyle='#1c2a3e';ctx.lineWidth=1;for(let k=0;k<4;k++){const y=top+k*plotH/3;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke();}bars.forEach((c,i)=>{const x=pad+i*step+step/2,y=v=>top+(hi-v)/range*plotH;const up=c.close>=c.open,col=up?'#35d39a':'#ff6f78';ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y(c.high));ctx.lineTo(x,y(c.low));ctx.stroke();const oy=y(Math.max(c.open,c.close)),cy=y(Math.min(c.open,c.close)),bh=Math.max(1,cy-oy);ctx.fillRect(x-bw/2,oy,bw,bh);});const price=m.ticker.price,py=top+(hi-price)/range*plotH;if(py>=top&&py<=top+plotH){ctx.strokeStyle='#e7bd62';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(pad,py);ctx.lineTo(w-pad,py);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#e7bd62';ctx.font='11px system-ui';ctx.fillText(fmt(price,2),pad+4,Math.max(11,py-5));}}
-function paintPositions(){const rows=Object.values(state.trades);$('positions').innerHTML=rows.length?rows.map(t=>`<tr><td>${t.symbol}</td><td>${t.category==='linear'?'Futures':'Spot'}</td><td class="${t.side==='Buy'?'good':'bad'}">${t.side==='Buy'?'LONG':'SHORT'}</td><td>${fmt(t.entry,t.entry<1?5:2)}</td><td>${fmt(t.sl,t.sl<1?5:2)}</td><td>${fmt(t.tp,t.tp<1?5:2)}</td><td>${t.category==='spot'?fmt(t.qty,6):t.qty}</td><td>${t.status}</td></tr>`).join(''):'<tr><td colspan="8" class="muted">No bot positions recorded.</td></tr>';}
-function paintJournal(){const a=state.journal.slice(-40).reverse();$('journal').innerHTML=a.length?a.map(t=>`<tr><td>${new Date(t.time).toLocaleString()}</td><td>${t.symbol}</td><td>${t.category==='linear'?'Futures':'Spot'}</td><td>${t.action}</td><td>${fmt(t.entry,t.entry<1?5:2)} / ${fmt(t.exit,t.exit<1?5:2)}</td><td>${t.reason}</td><td class="${t.pnl>=0?'good':'bad'}">${t.pnl>=0?'+':''}${fmt(t.pnl,4)} USDT</td></tr>`).join(''):'<tr><td colspan="7" class="muted">No completed trades yet.</td></tr>';}
-function addJournal(row){state.journal.push(row);if(state.journal.length>500)state.journal=state.journal.slice(-500);save();paintJournal();}
-async function exitTrade(symbol,price,reason){const t=state.trades[symbol];if(!t||t.closing)return;t.closing=true;if(t.category==='spot'&&!t.closeLinkId)t.closeLinkId=`ASEX-${symbol.slice(0,3)}-${t.openedAt}`.slice(0,36);save();paintPositions();try{const result=await workerCall('/close','POST',{category:t.category,symbol,qty:t.qty,...(t.closeLinkId?{orderLinkId:t.closeLinkId}:{})});if(!result.closed){if(t.category==='spot'&&Number(result.filledQty)>0){const sold=Number(result.filledQty);const exit=Number(result.avgPrice||price);const pnl=(exit-t.entry)*sold*(t.side==='Buy'?1:-1);t.qty=Math.max(0,Number(t.qty)-sold);t.closeLinkId=null;t.closing=false;save();addJournal({time:Date.now(),symbol,category:t.category,action:'PARTIAL CLOSE',entry:t.entry,exit,reason,pnl});log(`${symbol}: partial Spot exit. Remaining bot-owned quantity ${fmt(t.qty,6)}.`,'bad');}else{t.closing=false;save();log(`${symbol}: ${result.message||'close not confirmed; position remains open.'}`,'bad');}paintPositions();return;}const exit=Number(result.avgPrice||price);const dir=t.side==='Buy'?1:-1;const qty=t.category==='spot'?Number(result.filledQty||t.qty):Number(t.qty);const pnl=(exit-t.entry)*qty*dir;delete state.trades[symbol];save();paintPositions();addJournal({time:Date.now(),symbol,category:t.category,action:'CLOSE '+(t.side==='Buy'?'LONG':'SHORT'),entry:t.entry,exit,reason,pnl});log(`${symbol} position close confirmed. ${reason}. Est. gross P&L ${fmt(pnl,4)} USDT.`,'good');}catch(e){if(state.trades[symbol])state.trades[symbol].closing=false;save();paintPositions();log(`EXIT ERROR ${symbol}: ${e.message}. Position retained for retry.`,'bad');}}
-async function manageTrades(){for(const [sym,t] of Object.entries(state.trades)){const m=state.market[sym];if(!m||t.closing)continue;if(!m.updatedAt||Date.now()-m.updatedAt>20000){log(`${sym}: exit monitor paused because live market data is stale. Futures exchange-side SL/TP remains active; check Spot positions manually until data returns.`,'bad');continue;}const p=m.ticker.price;let reason='';if(t.side==='Buy'&&p<=t.sl)reason='Stop level touched';else if(t.side==='Buy'&&p>=t.tp)reason='Target reached';else if(t.side==='Sell'&&p>=t.sl)reason='Stop level touched';else if(t.side==='Sell'&&p<=t.tp)reason='Target reached';else if(m.signal.side&&m.signal.side!== (t.side==='Buy'?'BUY':'SELL')&&m.signal.score>=82)reason='Strong confirmed opposite setup';if(t.category==='linear'&&Date.now()-(t.lastStatus||0)>15000){t.lastStatus=Date.now();try{const r=await workerCall(`/status?category=linear&symbol=${sym}`);if(!r.position){delete state.trades[sym];save();paintPositions();addJournal({time:Date.now(),symbol:sym,category:t.category,action:'EXCHANGE EXIT',entry:t.entry,exit:p,reason:'Exchange-side TP/SL or position closed',pnl:(p-t.entry)*Number(t.qty)*(t.side==='Buy'?1:-1)});log(`${sym} Futures position is no longer open on Bybit.`, 'good');continue;}}catch(e){log(`Could not verify ${sym} Futures position: ${e.message}`,'bad');}}
- if(reason)await exitTrade(sym,p,reason);}}
-async function placeEntry(symbol,m){const s=m.signal;if(!s.side||state.trades[symbol]||state.blocked[symbol])return;if(state.category==='spot'&&s.side==='SELL')return;const side=s.side==='BUY'?'Buy':'Sell';const id=`ASE-${symbol.slice(0,3)}-${s.barStart}-${side==='Buy'?'B':'S'}`.slice(0,36);log(`${symbol}: ${s.strategy} ${s.side} ${s.score}/100. Sending Demo market order…`);try{const r=await workerCall('/trade','POST',{category:state.category,symbol,side,notional:state.amount,atr:s.atr,rr:1.35,orderLinkId:id});if(!r.filled){log(`${symbol}: order accepted but fill not confirmed (${r.orderStatus}). No position opened in dashboard.`,'bad');return;}const entry=Number(r.avgPrice),qty=Number(r.filledQty);const dist=s.atr*.9;const sl=Number(r.stopLoss|| (side==='Buy'?entry-dist:entry+dist)),tp=Number(r.takeProfit||(side==='Buy'?entry+dist*1.35:entry-dist*1.35));state.trades[symbol]={symbol,category:state.category,side,entry,qty,sl,tp,status:'OPEN',openedAt:Date.now(),strategy:s.strategy};save();paintPositions();addJournal({time:Date.now(),symbol,category:state.category,action:'OPEN '+(side==='Buy'?'LONG':'SHORT'),entry,exit:entry,reason:`${s.strategy} · ${s.score}/100`,pnl:0});log(`${symbol} ${side} filled at ${fmt(entry,entry<1?5:2)}. SL ${fmt(sl,sl<1?5:2)} · TP ${fmt(tp,tp<1?5:2)}.`,'good');}catch(e){log(`${symbol} order skipped/failed: ${e.message}`,'bad');}}
-async function scanSymbol(symbol){const category=state.category;const now=Date.now();const [m5,ticker]=await Promise.all([getKlines(symbol,'5',category),getTicker(symbol,category)]);if(m5.length<80)throw new Error('Not enough completed M5 candles.');let m15=state.market[symbol]?.m15,h1=state.market[symbol]?.h1;if(!m15||!h1||now-state.lastContextFetch>60000){[m15,h1]=await Promise.all([getKlines(symbol,'15',category),getKlines(symbol,'60',category)]);}const signal=scoreSetup(m5,m15,h1,ticker);state.market[symbol]={m5,m15,h1,ticker,signal,updatedAt:Date.now()};const latest=m5[m5.length-1],previous=Number(state.lastBar[symbol]||0);if(!state.seededPairs[symbol]){state.lastBar[symbol]=latest.start;state.seededPairs[symbol]=true;}else if(state.running&&latest.start>previous){state.lastBar[symbol]=latest.start;const barAge=Date.now()-(latest.start+300000),oneBarOnly=(latest.start-previous)===300000;if(barAge>=0&&barAge<=25000&&oneBarOnly){if(signal.side&&signal.score>=75)await placeEntry(symbol,state.market[symbol]);else log(`${symbol}: WAIT — ${signal.why}`);}else{log(`${symbol}: skipped old/late M5 candle. No catch-up trades are allowed.`,'bad');}} }
-async function scan(){if(state.scanning)return;state.scanning=true;try{const category=$('category').value;state.category=category;state.amount=Math.max(1,Math.min(1000,Number($('amount').value)||1));await Promise.all(SYMBOLS.map(async sym=>{try{await scanSymbol(sym);}catch(e){log(`${sym} scan issue: ${e.message}`,'bad');}}));state.lastContextFetch=Date.now();if(!state.seeded&&SYMBOLS.every(sym=>state.seededPairs[sym])){state.seeded=true;log('Market baseline loaded. Bot will only enter on a fresh, newly completed M5 candle.');}paintMarkets();await manageTrades();$('engineStatus').textContent=`Last scan ${new Date().toLocaleTimeString()} · M5 execution · M15/H1 context · ${state.running?'AUTO RUNNING':'AUTO STOPPED'}`;if(state.market.BTCUSDT){const b=state.market.BTCUSDT.signal;$('trendStatus').textContent=`${b.contScore}/100`; $('trendDetail').textContent='Trend continuation score for BTCUSDT. '+(b.contScore>=75?'Setup strength is elevated.':'Waiting for pullback, alignment and confirmation.');$('sweepStatus').textContent=`${b.revScore}/100`;$('sweepDetail').textContent='Liquidity-sweep reversal score for BTCUSDT. '+(b.revScore>=75?'Sweep setup strength is elevated.':'Waiting for sweep, reclaim and CHoCH.');}save();if(!state.running&&Object.keys(state.trades).length===0&&state.timer){clearInterval(state.timer);state.timer=null;$('engineStatus').textContent='Entries stopped; no open bot positions remain.';}}finally{state.scanning=false;}}
-async function start(){if(state.running)return;if(!await connect())return;if(state.timer){clearInterval(state.timer);state.timer=null;}state.category=$('category').value;state.amount=Math.max(1,Math.min(1000,Number($('amount').value)||1));state.seeded=false;state.seededPairs={};$('startBtn').disabled=true;try{state.blocked={};if(state.category==='linear'){for(const sym of SYMBOLS){try{const r=await workerCall(`/status?category=linear&symbol=${sym}`);if(r.position){state.blocked[sym]=true;log(`${sym}: existing Futures position detected; this bot will not touch or add to it.`,'bad');}}catch(e){throw e;}}}state.running=true;$('stopBtn').disabled=false;setStatus('connection','Demo connected. Automatic scanning and order execution are ON.','good');log(`AUTO MODE STARTED: ${state.category==='linear'?'USDT Perpetual Futures':'Spot'}, ${state.amount} USDT per entry, four pairs.`,'good');await scan();state.timer=setInterval(scan,6000);}catch(e){state.running=false;$('stopBtn').disabled=true;setStatus('connection',e.message,'bad');log('Could not start auto mode: '+e.message,'bad');}finally{$('startBtn').disabled=false;}}
-function stop(){state.running=false;$('stopBtn').disabled=true;$('startBtn').disabled=false;if(Object.keys(state.trades).length===0){if(state.timer)clearInterval(state.timer);state.timer=null;setStatus('connection','New entries stopped. No bot positions are open.','');}else{setStatus('connection','New entries stopped. Position monitoring continues for existing bot positions while this page remains open. Futures exchange-side SL/TP remains on Bybit.','');}log('New automatic entries stopped. Existing positions were not force-closed.');}
-function exportCSV(){const rows=[['time','symbol','market','action','entry','exit','reason','gross_pnl_usdt'],...state.journal.map(t=>[new Date(t.time).toISOString(),t.symbol,t.category,t.action,t.entry,t.exit,t.reason,t.pnl])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ai-scalper-elite-journal.csv';a.click();URL.revokeObjectURL(a.href);}
-$('connectBtn').addEventListener('click',connect);$('startBtn').addEventListener('click',start);$('stopBtn').addEventListener('click',stop);$('exportBtn').addEventListener('click',exportCSV);$('clearLog').addEventListener('click',()=>$('log').innerHTML='');$('category').addEventListener('change',()=>{if(Object.keys(state.trades).length){$('category').value=state.category;log('Close or finish current bot positions before switching Spot/Futures.','bad');return;}if(state.running)stop();state.category=$('category').value;state.seeded=false;state.seededPairs={};state.market={};state.lastContextFetch=0;save();});$('workerUrl').addEventListener('change',save);$('amount').addEventListener('change',save);loadSaved();paintPositions();paintJournal();
-</script>
-</body>
-</html>
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      ...headers
+    }
+  });
+}
+
+function errText(e) {
+  return e && e.message ? String(e.message) : String(e || 'Unknown error');
+}
+
+function hex(buffer) {
+  return [...new Uint8Array(buffer)]
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function sign(secret, payload) {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+
+  return hex(
+    await crypto.subtle.sign(
+      'HMAC',
+      key,
+      new TextEncoder().encode(payload)
+    )
+  );
+}
+
+function sortedQuery(params) {
+  return Object.keys(params || {})
+    .filter(k => params[k] !== undefined && params[k] !== null && params[k] !== '')
+    .sort()
+    .map(k => `${encodeURIComponent(k)}=${encodeURIComponent(String(params[k]))}`)
+    .join('&');
+}
+
+async function api(env, method, path, paramsOrBody = {}) {
+  const timestamp = String(Date.now());
+  const isGet = method === 'GET';
+
+  const query = isGet ? sortedQuery(paramsOrBody) : '';
+  const body = isGet ? '' : JSON.stringify(paramsOrBody || {});
+
+  const payload =
+    timestamp +
+    env.DEMO_API_KEY +
+    RECV_WINDOW +
+    (isGet ? query : body);
+
+  const signature = await sign(env.DEMO_API_SECRET, payload);
+
+  const headers = {
+    'X-BAPI-API-KEY': env.DEMO_API_KEY,
+    'X-BAPI-SIGN': signature,
+    'X-BAPI-SIGN-TYPE': '2',
+    'X-BAPI-TIMESTAMP': timestamp,
+    'X-BAPI-RECV-WINDOW': RECV_WINDOW,
+    'Content-Type': 'application/json'
+  };
+
+  const url = API + path + (isGet && query ? '?' + query : '');
+
+  const res = await fetch(url, {
+    method,
+    headers,
+    ...(isGet ? {} : { body })
+  });
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok || data.retCode !== 0) {
+    const e = new Error(
+      data.retMsg || `Bybit HTTP ${res.status}`
+    );
+    e.retCode = data.retCode;
+    e.httpStatus = res.status;
+    throw e;
+  }
+
+  return data.result || {};
+}
+
+async function publicGet(path, params = {}) {
+  const query = sortedQuery(params);
+
+  const res = await fetch(
+    API + path + (query ? '?' + query : '')
+  );
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok || data.retCode !== 0) {
+    throw new Error(
+      data.retMsg || `Bybit public HTTP ${res.status}`
+    );
+  }
+
+  return data.result || {};
+}
+
+function decimals(step) {
+  const s = String(step);
+
+  if (!s.includes('.')) return 0;
+
+  return s.split('.')[1].replace(/0+$/, '').length;
+}
+
+function floorStep(value, step) {
+  const n = Number(value);
+  const st = Number(step);
+
+  if (
+    !Number.isFinite(n) ||
+    !Number.isFinite(st) ||
+    st <= 0
+  ) return 0;
+
+  const precision = Math.min(12, decimals(step));
+
+  return Number(
+    (Math.floor((n + 1e-12) / st) * st).toFixed(precision)
+  );
+}
+
+function fmt(value, step) {
+  return Number(value).toFixed(
+    Math.min(12, decimals(step))
+  );
+}
+
+function priceFmt(value, tick) {
+  return fmt(value, tick || '0.01');
+}
+
+async function getInstrument(category, symbol) {
+  const r = await publicGet(
+    '/v5/market/instruments-info',
+    { category, symbol }
+  );
+
+  const item = (r.list || []).find(
+    x => x.symbol === symbol
+  );
+
+  if (!item) {
+    throw new Error(
+      `Instrument information unavailable for ${symbol}.`
+    );
+  }
+
+  return item;
+}
+
+async function getMarketQuote(category, symbol) {
+  const r = await publicGet(
+    '/v5/market/orderbook',
+    { category, symbol, limit: 1 }
+  );
+
+  const bid = Number(r.b && r.b[0] && r.b[0][0]);
+  const ask = Number(r.a && r.a[0] && r.a[0][0]);
+
+  const price =
+    bid > 0 && ask >= bid
+      ? (bid + ask) / 2
+      : 0;
+
+  if (!(price > 0 && bid > 0 && ask >= bid)) {
+    throw new Error(
+      'Live price or bid/ask unavailable. Entry skipped.'
+    );
+  }
+
+  return {
+    price,
+    bid,
+    ask,
+    spreadPct: ((ask - bid) / price) * 100
+  };
+}
+
+async function getLastPrice(category, symbol) {
+  return (await getMarketQuote(category, symbol)).price;
+}
+
+async function getLinearPosition(env, symbol) {
+  const r = await api(
+    env,
+    'GET',
+    '/v5/position/list',
+    { category: 'linear', symbol }
+  );
+
+  return (r.list || []).find(
+    x => Number(x.size) > 0 && x.side
+  ) || null;
+}
+
+async function orderState(env, category, symbol, orderId) {
+  for (const path of [
+    '/v5/order/realtime',
+    '/v5/order/history'
+  ]) {
+    try {
+      const r = await api(
+        env,
+        'GET',
+        path,
+        { category, symbol, orderId }
+      );
+
+      const row = (r.list || [])[0];
+
+      if (row) return row;
+    } catch (_) {
+      // Try order history.
+    }
+  }
+
+  return null;
+}
+
+async function spotNetBaseQty(env, symbol, orderId, grossQty) {
+  const base = symbol.replace(/USDT$/, '');
+
+  const r = await api(
+    env,
+    'GET',
+    '/v5/execution/list',
+    { category: 'spot', orderId, limit: 100 }
+  );
+
+  const rows = r.list || [];
+
+  if (!rows.length) {
+    throw new Error(
+      'Could not verify Spot entry executions; safe close is blocked.'
+    );
+  }
+
+  const baseFee = rows
+    .filter(x => x.feeCurrency === base)
+    .reduce(
+      (sum, x) => sum + Number(x.execFee || 0),
+      0
+    );
+
+  return Math.max(0, Number(grossQty) - baseFee);
+}
+
+async function findOrderByLink(
+  env,
+  category,
+  symbol,
+  orderLinkId
+) {
+  for (const path of [
+    '/v5/order/realtime',
+    '/v5/order/history'
+  ]) {
+    try {
+      const r = await api(
+        env,
+        'GET',
+        path,
+        { category, symbol, orderLinkId }
+      );
+
+      const row = (r.list || [])[0];
+
+      if (row) return row;
+    } catch (_) {
+      // Continue searching.
+    }
+  }
+
+  return null;
+}
+
+async function createOrder(env, body) {
+  return api(
+    env,
+    'POST',
+    '/v5/order/create',
+    body
+  );
+}
+
+async function confirmOrder(
+  env,
+  category,
+  symbol,
+  orderId
+) {
+  let state = null;
+
+  for (let i = 0; i < 10; i++) {
+    await sleep(350);
+
+    state = await orderState(
+      env,
+      category,
+      symbol,
+      orderId
+    );
+
+    if (
+      state &&
+      [
+        'Filled',
+        'PartiallyFilled',
+        'Cancelled',
+        'Rejected',
+        'PartiallyFilledCanceled'
+      ].includes(state.orderStatus)
+    ) break;
+  }
+
+  return state;
+}
+
+async function closeLinear(env, symbol) {
+  const p = await getLinearPosition(env, symbol);
+
+  if (!p) {
+    return {
+      closed: true,
+      message: 'No open Futures position.'
+    };
+  }
+
+  const side = p.side === 'Buy' ? 'Sell' : 'Buy';
+
+  const orderLinkId = (
+    'ASEC' + symbol + Date.now().toString(36)
+  ).slice(0, 36);
+
+  const order = await createOrder(env, {
+    category: 'linear',
+    symbol,
+    side,
+    orderType: 'Market',
+    qty: String(p.size),
+    reduceOnly: true,
+    positionIdx: Number(p.positionIdx || 0),
+    orderLinkId
+  });
+
+  let remaining = p;
+
+  for (let i = 0; i < 10; i++) {
+    await sleep(350);
+
+    remaining = await getLinearPosition(
+      env,
+      symbol
+    ).catch(() => p);
+
+    if (!remaining) {
+      return {
+        closed: true,
+        orderId: order.orderId,
+        message: 'Futures position close confirmed.'
+      };
+    }
+  }
+
+  return {
+    closed: false,
+    orderId: order.orderId,
+    remainingSize: remaining && remaining.size || 'unknown',
+    message:
+      'Close order was sent but the position is still present. Do not start another trade on this pair.'
+  };
+}
+
+async function handleTrade(env, body) {
+  const {
+    category,
+    symbol,
+    side,
+    notional,
+    atr,
+    rr,
+    orderLinkId
+  } = body || {};
+
+  if (!['spot', 'linear'].includes(category)) {
+    throw new Error(
+      'Choose Spot or USDT Perpetual Futures.'
+    );
+  }
+
+  if (!ALLOWED.has(symbol)) {
+    throw new Error('Pair is not enabled.');
+  }
+
+  if (!['Buy', 'Sell'].includes(side)) {
+    throw new Error('Invalid order side.');
+  }
+
+  if (category === 'spot' && side !== 'Buy') {
+    throw new Error(
+      'Spot auto-entry is BUY-only. Use the protected close endpoint to sell a bot entry.'
+    );
+  }
+
+  const amount = Number(notional);
+  const atrValue = Number(atr);
+  const rewardRisk = Number(rr);
+
+  const maxNotional = Number(
+    env.MAX_NOTIONAL_USDT || 100
+  );
+
+  if (!(amount >= 5 && amount <= maxNotional)) {
+    throw new Error(
+      `Order value must be between 5 and ${maxNotional} USDT.`
+    );
+  }
+
+  if (
+    !(atrValue > 0) ||
+    !(rewardRisk >= 1 && rewardRisk <= 10)
+  ) {
+    throw new Error(
+      'ATR must be positive and reward/risk must be between 1 and 10.'
+    );
+  }
+
+  if (
+    !/^[A-Za-z0-9_-]{8,36}$/.test(
+      String(orderLinkId || '')
+    )
+  ) {
+    throw new Error(
+      'A unique orderLinkId (8–36 letters, numbers, _ or -) is required.'
+    );
+  }
+
+  if (category === 'linear') {
+    const existing = await getLinearPosition(
+      env,
+      symbol
+    );
+
+    if (existing) {
+      throw new Error(
+        `An open ${existing.side} Futures position already exists on ${symbol}. Close it before opening another.`
+      );
+    }
+  }
+
+  const quote = await getMarketQuote(
+    category,
+    symbol
+  );
+
+  if (quote.spreadPct > 0.10) {
+    throw new Error(
+      `Entry skipped: spread is ${quote.spreadPct.toFixed(3)}%, above the 0.10% limit.`
+    );
+  }
+
+  const instrument = await getInstrument(
+    category,
+    symbol
+  );
+
+  const lot = instrument.lotSizeFilter || {};
+
+  let qty;
+  let marketUnit;
+
+  if (category === 'spot') {
+    const minAmount = Number(lot.minOrderAmt || 0);
+
+    if (amount + 1e-9 < minAmount) {
+      throw new Error(
+        `Spot minimum order value is ${minAmount} USDT; your setting is ${amount} USDT. Amount was not increased.`
+      );
+    }
+
+    qty = String(amount);
+    marketUnit = 'quoteCoin';
+
+  } else {
+    const step = lot.qtyStep || '0.001';
+    const minQty = Number(lot.minOrderQty || 0);
+    const minValue = Number(lot.minNotionalValue || 0);
+
+    const adjusted = floorStep(
+      amount / quote.price,
+      step
+    );
+
+    if (
+      !(adjusted > 0) ||
+      adjusted < minQty ||
+      adjusted * quote.price + 1e-8 < minValue
+    ) {
+      throw new Error(
+        `Futures minimum is approximately ${Math.max(
+          minValue,
+          minQty * quote.price
+        ).toFixed(2)} USDT. Your order was not increased.`
+      );
+    }
+
+    const maxQty = Number(
+      lot.maxMktOrderQty ||
+      lot.maxMarketOrderQty ||
+      lot.maxOrderQty ||
+      Infinity
+    );
+
+    if (adjusted > maxQty) {
+      throw new Error(
+        'Calculated Futures quantity exceeds Bybit market-order maximum.'
+      );
+    }
+
+    qty = fmt(adjusted, step);
+  }
+
+  const distance = atrValue * 0.9;
+
+  const stopLoss =
+    side === 'Buy'
+      ? quote.price - distance
+      : quote.price + distance;
+
+  const takeProfit =
+    side === 'Buy'
+      ? quote.price + distance * rewardRisk
+      : quote.price - distance * rewardRisk;
+
+  if (!(stopLoss > 0 && takeProfit > 0)) {
+    throw new Error('Risk levels are invalid.');
+  }
+
+  if (category === 'linear') {
+    try {
+      await api(
+        env,
+        'POST',
+        '/v5/position/set-leverage',
+        {
+          category: 'linear',
+          symbol,
+          buyLeverage: '1',
+          sellLeverage: '1'
+        }
+      );
+    } catch (e) {
+      if (e.retCode !== 110043) throw e;
+    }
+  }
+
+  const request = {
+    category,
+    symbol,
+    side,
+    orderType: 'Market',
+    qty,
+    orderLinkId: String(orderLinkId),
+
+    ...(category === 'spot'
+      ? {
+          marketUnit,
+          isLeverage: 0,
+          orderFilter: 'Order'
+        }
+      : {
+          positionIdx: 0,
+          reduceOnly: false
+        })
+  };
+
+  const created = await createOrder(
+    env,
+    request
+  );
+
+  const state = await confirmOrder(
+    env,
+    category,
+    symbol,
+    created.orderId
+  );
+
+  const grossFilledQty = Number(
+    state && state.cumExecQty || 0
+  );
+
+  const filledQty =
+    category === 'spot' && grossFilledQty > 0
+      ? await spotNetBaseQty(
+          env,
+          symbol,
+          created.orderId,
+          grossFilledQty
+        )
+      : grossFilledQty;
+
+  const avgPrice =
+    Number(state && state.avgPrice || 0) ||
+    quote.price;
+
+  if (!(filledQty > 0)) {
+    return {
+      ok: true,
+      accepted: true,
+      filled: false,
+      category,
+      symbol,
+      side,
+      orderId: created.orderId,
+      orderLinkId,
+      orderStatus:
+        state && state.orderStatus || 'Pending',
+      message:
+        'Order accepted but no fill was confirmed. No position was recorded.'
+    };
+  }
+
+  let actualStop =
+    side === 'Buy'
+      ? avgPrice - distance
+      : avgPrice + distance;
+
+  let actualTarget =
+    side === 'Buy'
+      ? avgPrice + distance * rewardRisk
+      : avgPrice - distance * rewardRisk;
+
+  if (category === 'linear') {
+    const tick =
+      instrument.priceFilter &&
+      instrument.priceFilter.tickSize || '0.01';
+
+    actualStop = Number(
+      priceFmt(actualStop, tick)
+    );
+
+    actualTarget = Number(
+      priceFmt(actualTarget, tick)
+    );
+
+    let pos = null;
+
+    for (let i = 0; i < 10; i++) {
+      pos = await getLinearPosition(
+        env,
+        symbol
+      ).catch(() => null);
+
+      if (pos && Number(pos.size) > 0) break;
+
+      await sleep(300);
+    }
+
+    if (!pos) {
+      throw new Error(
+        'Order filled but position confirmation failed. Check Bybit Demo immediately.'
+      );
+    }
+
+    try {
+      await api(
+        env,
+        'POST',
+        '/v5/position/trading-stop',
+        {
+          category: 'linear',
+          symbol,
+          tpslMode: 'Full',
+          positionIdx: Number(pos.positionIdx || 0),
+          stopLoss: String(actualStop),
+          takeProfit: String(actualTarget),
+          slTriggerBy: 'MarkPrice',
+          tpTriggerBy: 'MarkPrice'
+        }
+      );
+
+    } catch (e) {
+      const closeResult = await closeLinear(
+        env,
+        symbol
+      ).catch(closeError => ({
+        closed: false,
+        error: errText(closeError)
+      }));
+
+      throw new Error(
+        'Could not install Futures stop-loss/take-profit. Emergency close result: ' +
+        JSON.stringify(closeResult) +
+        '. Original error: ' +
+        errText(e)
+      );
+    }
+  }
+
+  return {
+    ok: true,
+    accepted: true,
+    filled: true,
+    category,
+    symbol,
+    side,
+    orderId: created.orderId,
+    orderLinkId,
+    orderStatus:
+      state && state.orderStatus || 'Filled',
+    filledQty,
+    grossFilledQty,
+    avgPrice,
+    stopLoss:
+      category === 'linear' ? actualStop : null,
+    takeProfit:
+      category === 'linear' ? actualTarget : null,
+    message:
+      category === 'linear'
+        ? 'Fill confirmed; exchange-side stop-loss and take-profit installed.'
+        : 'Spot buy fill confirmed. Save this orderId; it is required to authorize a later bot-owned Spot close.'
+  };
+}
+
+async function handleClose(env, body) {
+  const { category, symbol, qty } = body || {};
+
+  if (
+    !['spot', 'linear'].includes(category) ||
+    !ALLOWED.has(symbol)
+  ) {
+    throw new Error('Invalid close request.');
+  }
+
+  if (category === 'linear') {
+    return closeLinear(env, symbol);
+  }
+
+  // Spot closing is restricted to quantity proven by
+  // the referenced bot BUY order.
+  const entryOrderId = String(
+    body.entryOrderId || ''
+  );
+
+  if (!entryOrderId) {
+    throw new Error(
+      'Spot close blocked: entryOrderId from the bot BUY response is required to prove ownership.'
+    );
+  }
+
+  const entry = await orderState(
+    env,
+    'spot',
+    symbol,
+    entryOrderId
+  );
+
+  if (
+    !entry ||
+    entry.side !== 'Buy' ||
+    Number(entry.cumExecQty || 0) <= 0
+  ) {
+    throw new Error(
+      'Spot close blocked: referenced bot BUY order could not be verified.'
+    );
+  }
+
+  const ownedQty = await spotNetBaseQty(
+    env,
+    symbol,
+    entryOrderId,
+    Number(entry.cumExecQty)
+  );
+
+  const requested = Number(qty);
+
+  if (
+    !(requested > 0) ||
+    requested > ownedQty + 1e-10
+  ) {
+    throw new Error(
+      `Spot close blocked: requested quantity exceeds verified bot-owned quantity (${ownedQty}).`
+    );
+  }
+
+  const instrument = await getInstrument(
+    'spot',
+    symbol
+  );
+
+  const lot = instrument.lotSizeFilter || {};
+
+  const step =
+    lot.basePrecision ||
+    lot.qtyStep ||
+    '0.000001';
+
+  const amount = floorStep(requested, step);
+
+  const price = await getLastPrice(
+    'spot',
+    symbol
+  );
+
+  const minAmount = Number(
+    lot.minOrderAmt || 0
+  );
+
+  if (
+    !(amount > 0) ||
+    amount * price + 1e-9 < minAmount
+  ) {
+    throw new Error(
+      `Bot-owned Spot quantity is below Bybit minimum sell value (${minAmount} USDT).`
+    );
+  }
+
+  const link = String(
+    body.orderLinkId ||
+    ('ASEX' + symbol + Date.now().toString(36))
+  ).slice(0, 36);
+
+  if (!/^[A-Za-z0-9_-]{8,36}$/.test(link)) {
+    throw new Error('Invalid close order reference.');
+  }
+
+  let state = await findOrderByLink(
+    env,
+    'spot',
+    symbol,
+    link
+  );
+
+  let orderId = state && state.orderId;
+
+  if (!state) {
+    const created = await createOrder(env, {
+      category: 'spot',
+      symbol,
+      side: 'Sell',
+      orderType: 'Market',
+      qty: fmt(amount, step),
+      marketUnit: 'baseCoin',
+      isLeverage: 0,
+      orderFilter: 'Order',
+      orderLinkId: link
+    });
+
+    orderId = created.orderId;
+  }
+
+  if (!state) {
+    state = await confirmOrder(
+      env,
+      'spot',
+      symbol,
+      orderId
+    );
+  }
+
+  const filledQty = Number(
+    state && state.cumExecQty || 0
+  );
+
+  const closed =
+    filledQty >= amount - Number(step) * 0.51;
+
+  return {
+    closed,
+    orderId,
+    orderLinkId: link,
+    requestedQty: amount,
+    filledQty,
+    remainingQty: Math.max(0, amount - filledQty),
+    avgPrice: Number(state && state.avgPrice || 0),
+    orderStatus:
+      state && state.orderStatus || 'Pending',
+    message: closed
+      ? 'Spot close fill confirmed.'
+      : 'Spot sell was not fully filled; remaining bot-owned quantity stays tracked.'
+  };
+}
+
+async function handleStatus(env, url) {
+  const category =
+    url.searchParams.get('category') || 'linear';
+
+  const symbol =
+    url.searchParams.get('symbol') || 'BTCUSDT';
+
+  if (
+    !['spot', 'linear'].includes(category) ||
+    !ALLOWED.has(symbol)
+  ) {
+    throw new Error('Invalid status query.');
+  }
+
+  if (category === 'linear') {
+    const p = await getLinearPosition(
+      env,
+      symbol
+    );
+
+    return {
+      demo: true,
+      category,
+      symbol,
+      position: p ? {
+        side: p.side,
+        size: p.size,
+        avgPrice: p.avgPrice,
+        markPrice: p.markPrice,
+        unrealisedPnl: p.unrealisedPnl,
+        stopLoss: p.stopLoss,
+        takeProfit: p.takeProfit
+      } : null
+    };
+  }
+
+  const r = await api(
+    env,
+    'GET',
+    '/v5/account/wallet-balance',
+    {
+      accountType: 'UNIFIED',
+      coin: 'USDT'
+    }
+  );
+
+  return {
+    demo: true,
+    category,
+    symbol,
+    wallet: r.list && r.list[0] || null
+  };
+}
+
+export default {
+  async fetch(request, env) {
+    const headers = cors(
+      request.headers.get('Origin') || '',
+      env
+    );
+
+    if (request.method === 'OPTIONS') {
+      return new Response(null, {
+        status: 204,
+        headers
+      });
+    }
+
+    const url = new URL(request.url);
+
+    if (
+      url.pathname === '/health' &&
+      request.method === 'GET'
+    ) {
+      return json({
+        ok: true,
+        service: 'AI SCALPER ELITE',
+        mode: 'BYBIT DEMO ONLY',
+        realTradingEnabled: false,
+        allowedSymbols: [...ALLOWED]
+      }, 200, headers);
+    }
+
+    if (
+      env.ALLOWED_ORIGIN &&
+      request.headers.get('Origin') &&
+      request.headers.get('Origin') !== env.ALLOWED_ORIGIN
+    ) {
+      return json({
+        ok: false,
+        error: 'Origin not allowed.'
+      }, 403, headers);
+    }
+
+    if (
+      !env.DEMO_API_KEY ||
+      !env.DEMO_API_SECRET ||
+      !env.APP_TOKEN
+    ) {
+      return json({
+        ok: false,
+        error: 'Worker secrets are not configured.'
+      }, 503, headers);
+    }
+
+    if (
+      request.headers.get('Authorization') !==
+      'Bearer ' + env.APP_TOKEN
+    ) {
+      return json({
+        ok: false,
+        error: 'Unauthorized. Check the Worker access token.'
+      }, 401, headers);
+    }
+
+    try {
+      if (
+        url.pathname === '/status' &&
+        request.method === 'GET'
+      ) {
+        return json({
+          ok: true,
+          ...await handleStatus(env, url)
+        }, 200, headers);
+      }
+
+      if (
+        url.pathname === '/trade' &&
+        request.method === 'POST'
+      ) {
+        return json(
+          await handleTrade(env, await request.json()),
+          200,
+          headers
+        );
+      }
+
+      if (
+        url.pathname === '/close' &&
+        request.method === 'POST'
+      ) {
+        return json(
+          await handleClose(env, await request.json()),
+          200,
+          headers
+        );
+      }
+
+      return json({
+        ok: false,
+        error: 'Not found.'
+      }, 404, headers);
+
+    } catch (e) {
+      return json({
+        ok: false,
+        error: errText(e),
+        retCode: e && e.retCode || null
+      }, 400, headers);
+    }
+  }
+};
