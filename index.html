@@ -143,13 +143,14 @@ function evaluate(history){
  const market=engine.trend>0?'UP':engine.trend<0?'DOWN':'WAIT';
  let message=consolidation?'Sideways market · entries paused':engine.trend>0?'▲ Uptrend detected by the Wisest Engine':engine.trend<0?'▼ Downtrend detected by the Wisest Engine':'Waiting for two closed-candle confirmations';
  let action='RUN',reason='Trend remains valid. Let the move develop.';
+ if(!engine.trend){action='WAIT';reason='No confirmed trend yet.'}
  if(consolidation){action='STOP';reason='Consolidation: candles are compressed and overlapping. New entries paused.'}
  if(active){
   if(active.d>0?reversalDown:reversalUp){action='STOP';reason='Opposite structure confirmed. Exit the open '+active.side+' trade.'}
   else if(!consolidation&&(active.d>0?weakeningBuy:weakeningSell)){action='PROTECT';reason='Early weakening. Watch for follow-through.'}
  }
  $('direction').textContent=$('s4').textContent=market==='UP'?'Up':market==='DOWN'?'Down':'Wait';
- $('stopAction').textContent=action;$('stopAction').className=action==='STOP'?'red':action==='PROTECT'?'yellow':'green';
+ $('stopAction').textContent=action;$('stopAction').className=action==='STOP'?'red':action==='PROTECT'||action==='WAIT'?'yellow':'green';
  $('marketCondition').textContent=consolidation?'CONSOLIDATION':engine.trend?'TREND '+market:'WAIT';
  $('stopReason').textContent=reason;$('react').textContent=message;
  if(prior&&!engine.trend&&engine.lastStopBar!==last.t){log('STOP · '+(prior>0?'UP':'DOWN')+' direction ended');engine.lastStopBar=last.t}
@@ -211,15 +212,17 @@ function draw(){
   const sma=i=>{const s=liveCandles.slice(max(0,i-n+1),i+1);return s.reduce((t,c)=>t+c.c,0)/s.length};
   g.strokeStyle=g.fillStyle=col;g.lineWidth=2.5;g.beginPath();a.forEach((c,i)=>g.lineTo(x(i)+4,y(sma(start+i))));g.stroke();
   g.fillText('MA'+n+' '+sma(liveCandles.length-1).toFixed(1),10+m*205,30)});
- let trend=0,cand=0,count=0;
+ let trend=0,cand=0,count=0,lastSide='';const boxes=[];
  const step=m=>{if(m.consolidation){const s=trend?'STOP':'';trend=cand=count=0;return s}if(!m.trend)return'';count=cand===m.trend?count+1:1;cand=m.trend;if(count>=2&&trend!==m.trend){trend=m.trend;return trend>0?'UP':'DOWN'}return''};
  for(let j=max(400,start-12);j<start;j++)step(mark(j));
  a.forEach((c,i)=>{
   g.fillStyle=c.c>=c.o?'#1ee07f':'#ff3b47';g.fillRect(x(i)+3,y(c.h),2,y(c.l)-y(c.h));g.fillRect(x(i),y(max(c.o,c.c)),8,max(2,abs(y(c.o)-y(c.c))));
   if(start+i<400||start+i===liveCandles.length-1)return;
-  const m=mark(start+i),was=trend;let label=step(m);if(m.side)label=m.side;if(!label)return;
+  const m=mark(start+i),was=trend;let label=step(m);if(!trend)lastSide='';if(m.side&&m.side===(trend>0?'BUY':trend<0?'SELL':'')&&m.side!==lastSide)label=lastSide=m.side;if(!label)return;
   const below=label==='UP'||label==='BUY'||(label==='STOP'&&was<0),s=below?1:-1,tip=y(below?c.l:c.h)+s*4,cx=x(i)+4;
-  const w=g.measureText(label).width+22,by=below?tip+24:tip-58,lx=min(max(2,cx-w/2),626-w);
+  const w=g.measureText(label).width+22,lx=min(max(2,cx-w/2),626-w);
+  let by=below?tip+24:tip-58;const hit=()=>boxes.some(b=>lx<b.x+b.w&&lx+w>b.x&&by<b.y+36&&by+36>b.y);
+  for(let n=0;n<8&&hit();n++)by+=s*38;by=min(max(by,44),575);boxes.push({x:lx,y:by,w});
   g.fillStyle=below?'#12b866':'#e02b35';g.beginPath();g.moveTo(cx,tip);g.lineTo(cx-11,tip+s*18);g.lineTo(cx+11,tip+s*18);g.fill();
   g.fillRect(lx,by,w,34);g.fillStyle='#fff';g.fillText(label,lx+11,by+24);
  });
