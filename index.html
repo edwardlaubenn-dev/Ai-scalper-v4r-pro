@@ -16,10 +16,12 @@ li{margin:4px 0}small{color:#a9bad0;display:block}
 <p id="status">Loading Bybit data…</p>
 <p id="stats"></p>
 <ul id="hist"></ul>
-<small>Bybit XAUUSDT perpetual. Signals only, no orders are placed. Markers and results are a replay of recent closed M1 candles, with entry at candle close, stop counted first if stop and target share a candle, and 0.15% round-trip cost. Past results do not predict future results.</small>
+<small>Bybit XAUUSDT perpetual. Signals only, no orders are placed. Markers and results are a replay of recent closed M1 candles, with entry at candle close, stop counted first if stop and target share a candle, and 0.15% round-trip cost. Cost guard: stop at least 3 times the cost, target 1.75 times the stop, one trade at a time, closed after 4 hours if neither is hit. Past results do not predict future results.</small>
 </section></main>
 <script>
 'use strict';
+// Cost guard: the stop is never closer than 3x the round-trip cost
+const COST=.0015,MAX_BARS=240;
 const SYM='XAUUSDT',$=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
 const G='#19e67c',R='#ff2f3d',Y='#ffcf33',B='#2a9df4',W='#fff';
 let m1=[],m5=[],m15=[],live=null,price=null,last=null,pos=null,marks=[],trades=[],log=[],ws,audio,lastTick=0,busy=false,started=false,lastKey='';
@@ -66,7 +68,7 @@ function analyse(i){
 function mark(type,t,p,d){marks.push({type,t,p,d})}
 function close(exit,t,type,when=t+60000){
   const p=pos;pos=null;
-  trades.push(((exit-p.entry)*p.d-p.entry*.0015)/p.risk);
+  trades.push(((exit-p.entry)*p.d-p.entry*COST)/p.risk);
   mark(type,t,exit,p.d);
   log.unshift(`${new Date(when).toLocaleString()}: ${p.d>0?'BUY':'SELL'} closed at ${exit.toFixed(2)} (${type})`);
 }
@@ -80,10 +82,10 @@ function replay(){
     }
     const a=analyse(i);last=a;
     if(a.trend&&a.trend!==trend){mark(a.trend>0?'UP':'DOWN',k.t,k.c,a.trend);trend=a.trend}
-    if(a.signal&&(!pos||pos.d!==a.signal)){
-      if(pos)close(k.c,k.t,'STOP');
-      const d=a.signal,risk=a.atr*1.45;
-      pos={d,t:k.t,entry:k.c,risk,sl:k.c-d*risk,tp:k.c+d*risk*1.75};
+    if(pos&&i-pos.i>=MAX_BARS)close(k.c,k.t,'TIME');
+    else if(a.signal&&!pos){
+      const d=a.signal,risk=Math.max(a.atr*1.45,k.c*COST*3);
+      pos={d,i,t:k.t,entry:k.c,risk,sl:k.c-d*risk,tp:k.c+d*risk*1.75};
       mark(d>0?'BUY':'SELL',k.t,k.c,d);
       log.unshift(`${new Date(k.t+60000).toLocaleString()}: ${d>0?'BUY':'SELL'} at ${k.c.toFixed(2)}`);
     }
@@ -185,7 +187,7 @@ function chart(){
   const used=[];
   marks.forEach(m=>{
     const i=all.findIndex(c=>c.t===m.t)-start;if(i<0)return;
-    const c=data[i],exit=m.type==='STOP'||m.type==='TP';
+    const c=data[i],exit=['STOP','TP','TIME'].includes(m.type);
     const above=exit?m.d>0:m.d<0,col=above?'#d8222f':'#0b8f46',edge=above?'#ff5a64':'#35f08c';
     const w=m.type.length*21+36,bx=Math.min(1082-w,Math.max(24,x(i)-w/2));
     const tip=above?y(c.h)-6:y(c.l)+6;
