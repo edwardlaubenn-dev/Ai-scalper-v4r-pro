@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NYX BTC Elite Scalper</title>
+<title>NYX Gold Elite Scalper</title>
 <style>
 body{margin:0;background:#020b1a;color:#e8f1ff;font:14px/1.45 system-ui,Roboto,Arial,sans-serif}
 main{max-width:760px;margin:auto}canvas{display:block;width:100%;height:auto}
@@ -10,19 +10,19 @@ section{padding:10px 14px}button{background:#0a1b31;color:#ffd34d;border:1px sol
 li{margin:4px 0}small{color:#a9bad0;display:block}
 </style></head>
 <body><main>
-<canvas id="c" width="1229" height="1280" aria-label="Live BTC signal board"></canvas>
+<canvas id="c" width="1229" height="1280" aria-label="Live gold signal board"></canvas>
 <section>
 <button id="snd">Turn sound on</button>
 <p id="status">Loading Bybit data…</p>
 <p id="stats"></p>
 <ul id="hist"></ul>
-<small>Bybit BTCUSDT perpetual. Signals only, no orders are placed. Markers and results are a replay of recent closed M5 candles, with entry at candle close, stop counted first if stop and target share a candle, and 0.15% round-trip cost. Past results do not predict future results.</small>
+<small>Bybit XAUUSDT perpetual. Signals only, no orders are placed. Markers and results are a replay of recent closed M1 candles, with entry at candle close, stop counted first if stop and target share a candle, and 0.15% round-trip cost. Past results do not predict future results.</small>
 </section></main>
 <script>
 'use strict';
-const SYM='BTCUSDT',$=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
+const SYM='XAUUSDT',$=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
 const G='#19e67c',R='#ff2f3d',Y='#ffcf33',B='#2a9df4',W='#fff';
-let m5=[],m15=[],h1=[],live=null,price=null,last=null,pos=null,marks=[],trades=[],log=[],ws,audio,lastTick=0,busy=false,started=false,lastKey='';
+let m1=[],m5=[],m15=[],live=null,price=null,last=null,pos=null,marks=[],trades=[],log=[],ws,audio,lastTick=0,busy=false,started=false,lastKey='';
 
 async function klines(iv,ms,limit){
   const r=await fetch(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${SYM}&interval=${iv}&limit=${limit}`);
@@ -37,8 +37,8 @@ function rsi(a){let up=0,dn=0;for(let i=1;i<a.length;i++){const d=a[i]-a[i-1],k=
 function dir(d){if(d.length<30)return 0;const c=d.map(x=>x.c),a=ema(c,9).at(-1),b=ema(c,21).at(-1),r=rsi(c);return a>b&&r>51?1:a<b&&r<49?-1:0}
 
 function analyse(i){
-  const d=m5.slice(Math.max(0,i-119),i+1),k=d.at(-1),p=d.at(-2),pp=d.at(-3),end=k.t+300000;
-  const t5=dir(d),t15=dir(m15.filter(x=>x.t+900000<=end).slice(-100)),t60=dir(h1.filter(x=>x.t+3600000<=end).slice(-100));
+  const d=m1.slice(Math.max(0,i-119),i+1),k=d.at(-1),p=d.at(-2),pp=d.at(-3),end=k.t+60000;
+  const t5=dir(d),t15=dir(m5.filter(x=>x.t+300000<=end).slice(-100)),t60=dir(m15.filter(x=>x.t+900000<=end).slice(-100));
   const rec=d.slice(-12,-1),old=d.slice(-25,-12),r=rsi(d.map(x=>x.c));
   const atr=d.slice(-14).reduce((s,x,n)=>{const q=d[d.length-15+n].c;return s+Math.max(x.h-x.l,Math.abs(x.h-q),Math.abs(x.l-q))},0)/14;
   const range=k.h-k.l||1,body=Math.abs(k.c-k.o),low=Math.min(k.o,k.c)-k.l,high=k.h-Math.max(k.o,k.c);
@@ -64,16 +64,16 @@ function analyse(i){
     trend:t5===t15&&t15===t60?t5:0};
 }
 function mark(type,t,p,d){marks.push({type,t,p,d})}
-function close(exit,t,type){
+function close(exit,t,type,when=t+60000){
   const p=pos;pos=null;
   trades.push(((exit-p.entry)*p.d-p.entry*.0015)/p.risk);
   mark(type,t,exit,p.d);
-  log.unshift(`${new Date(t).toLocaleString()}: ${p.d>0?'BUY':'SELL'} closed at ${exit.toFixed(1)} (${type})`);
+  log.unshift(`${new Date(when).toLocaleString()}: ${p.d>0?'BUY':'SELL'} closed at ${exit.toFixed(2)} (${type})`);
 }
 function replay(){
   pos=null;marks=[];trades=[];log=[];let trend=0;
-  for(let i=120;i<m5.length;i++){
-    const k=m5[i];
+  for(let i=120;i<m1.length;i++){
+    const k=m1[i];
     if(pos){
       if(pos.d>0?k.l<=pos.sl:k.h>=pos.sl)close(pos.sl,k.t,'STOP');
       else if(pos.d>0?k.h>=pos.tp:k.l<=pos.tp)close(pos.tp,k.t,'TP');
@@ -85,9 +85,16 @@ function replay(){
       const d=a.signal,risk=a.atr*1.45;
       pos={d,t:k.t,entry:k.c,risk,sl:k.c-d*risk,tp:k.c+d*risk*1.75};
       mark(d>0?'BUY':'SELL',k.t,k.c,d);
-      log.unshift(`${new Date(k.t+300000).toLocaleString()}: ${d>0?'BUY':'SELL'} at ${k.c.toFixed(1)}`);
+      log.unshift(`${new Date(k.t+60000).toLocaleString()}: ${d>0?'BUY':'SELL'} at ${k.c.toFixed(2)}`);
     }
   }
+  if(pos&&live&&live.t>pos.t){
+    if(pos.d>0?live.l<=pos.sl:live.h>=pos.sl)close(pos.sl,live.t,'STOP',Date.now());
+    else if(pos.d>0?live.h>=pos.tp:live.l<=pos.tp)close(pos.tp,live.t,'TP',Date.now());
+  }
+  show();
+}
+function show(){
   const win=trades.filter(x=>x>0).length,net=trades.reduce((a,b)=>a+b,0);
   $('stats').textContent=trades.length?`Replay: ${trades.length} trades, ${(win/trades.length*100).toFixed(0)}% won, net ${net.toFixed(2)}R after costs`:'Replay: no closed trades yet';
   $('hist').replaceChildren(...log.slice(0,12).map(s=>Object.assign(document.createElement('li'),{textContent:s})));
@@ -95,9 +102,9 @@ function replay(){
 async function load(){
   if(busy)return;busy=true;
   try{
-    const [a,b,c]=await Promise.all([klines('5',300000,1000),klines('15',900000,500),klines('60',3600000,300)]);
+    const [a,b,c]=await Promise.all([klines('1',60000,1000),klines('5',300000,500),klines('15',900000,300)]);
     if(a.done.length<150)throw Error('not enough candles');
-    m5=a.done;m15=b.done;h1=c.done;live=a.open;price=price??(live||m5.at(-1)).c;
+    m1=a.done;m5=b.done;m15=c.done;live=a.open;price=price??(live||m1.at(-1)).c;
     replay();
     const key=pos?pos.d+':'+pos.t:'';
     if(started&&key&&key!==lastKey)beep();
@@ -121,9 +128,9 @@ const word=d=>d>0?'Up':d<0?'Down':'Flat';
 
 function draw(){
   g.fillStyle='#020b1a';g.fillRect(0,0,1229,1280);
-  text('👑',34,58,58);text('NYX BTC Elite Scalper',128,59,49,'#ffd766','left',800,590);
+  text('👑',34,58,58);text('NYX Gold Elite Scalper',128,59,49,'#ffd766','left',800,590);
   seg(24,78,540,78,'#174879');
-  text('Live price (BTC/USD)',38,117,32,'#e8f1ff','left',500);
+  text('Live price (XAU/USDT)',38,117,32,'#e8f1ff','left',500);
   const money=price==null?'—':price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   text(money,48,212,86,Y,'left',800,475);
 
@@ -135,7 +142,7 @@ function draw(){
 
   box(22,242,1183,108,B);
   const a=last,best=a?(d<0||(!d&&a.dn.score>a.up.score)?a.dn:a.up):null;
-  const cells=[[22,270,'M5 / M15 / H1',a?[a.t5,a.t15,a.t60].map(word).join(' / '):'—'],
+  const cells=[[22,270,'M1 / M5 / M15',a?[a.t5,a.t15,a.t60].map(word).join(' / '):'—'],
     [270,554,'1. Structure / liquidity',best?.tags.join(', ')||'None'],
     [554,760,'2. Candles',best?.candle||'No pattern'],
     [760,984,'3. Confirmation',a?.signal>0?'BUY':a?.signal<0?'SELL':'Wait'],
@@ -145,30 +152,30 @@ function draw(){
     const mid=(x1+x2)/2,w=x2-x1-22;
     text(k,mid,280,25,'#dce8f8','center',500,w);seg(x1+16,293,x2-16,293,'#174879');text(v,mid,323,26,W,'center',700,w);
   });
-  text('Live M5 candles',20,392,32,W,'left',500);
+  text('Live M1 candles',20,392,32,W,'left',500);
   chart();
 
   box(16,1116,1197,142,B);seg(583,1134,583,1240,B,4);seg(912,1134,912,1240,B,4);
   if(d)tri(50,1154,1,col,19);
   text(d?`${d>0?'BUY':'SELL'} Signal`:'No Signal',d?90:34,1185,36,col,'left',800);
-  text(pos?`Entry: ${pos.entry.toFixed(1)}  SL: ${pos.sl.toFixed(1)}  TP: ${pos.tp.toFixed(1)}`:'Entry: —  SL: —  TP: —',48,1231,25,W,'left',500,520);
+  text(pos?`Entry: ${pos.entry.toFixed(2)}  SL: ${pos.sl.toFixed(2)}  TP: ${pos.tp.toFixed(2)}`:'Entry: —  SL: —  TP: —',48,1231,25,W,'left',500,520);
   const fresh=Date.now()-lastTick<15000;
   text(`Status: ${!fresh?'Offline':pos?'Active':'Waiting'}`,621,1174,34,fresh?G:R);
   text(`Trend: ${a?word(a.trend||a.t5):'—'}`,621,1228,28,W,'left',500);
-  const s=300-Math.floor(Date.now()/1000)%300;
-  text('Next M5 close in',1067,1165,27,W,'center',500);
-  text(s<60?s+'s':`${Math.floor(s/60)}m ${String(s%60).padStart(2,'0')}s`,1067,1231,52,Y,'center',800);
+  const s=60-Math.floor(Date.now()/1000)%60;
+  text('Next M1 close in',1067,1165,27,W,'center',500);
+  text(s<=60?s+'s':`${Math.floor(s/60)}m ${String(s%60).padStart(2,'0')}s`,1067,1231,52,Y,'center',800);
 }
 
 function chart(){
   box(18,408,1192,679,'#5aa9e6','#061226');seg(1088,410,1088,1038,'#8fb4d8');seg(20,1038,1088,1038,'#8fb4d8');
-  const all=live&&live.t>(m5.at(-1)?.t??0)?[...m5,live]:m5;
+  const all=live&&live.t>(m1.at(-1)?.t??0)?[...m1,live]:m1;
   if(all.length<60)return;
   const data=all.slice(-52),start=all.length-52,closes=all.map(x=>x.c);
-  const hi=Math.max(...data.map(x=>x.h)),lo=Math.min(...data.map(x=>x.l)),pad=(hi-lo)*.14||10;
+  const hi=Math.max(...data.map(x=>x.h)),lo=Math.min(...data.map(x=>x.l)),pad=(hi-lo)*.14||1;
   const top=hi+pad,bot=lo-pad,y=p=>460+(top-p)/(top-bot)*550,x=i=>32+i*20.3;
   for(let n=0;n<6;n++){const v=top-(top-bot)*(n+.5)/6,yy=y(v);seg(20,yy,1088,yy,'#132d4d');text(v.toFixed(1),1100,yy+9,25)}
-  data.forEach((c,i)=>{if(c.t%2400000===0){seg(x(i),455,x(i),1038,'#132d4d');text(new Date(c.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false}),x(i),1072,26,W,'center')}});
+  data.forEach((c,i)=>{if(c.t%600000===0){seg(x(i),455,x(i),1038,'#132d4d');text(new Date(c.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false}),x(i),1072,26,W,'center')}});
   data.forEach((c,i)=>{const col=c.c>=c.o?G:R;seg(x(i),y(c.h),x(i),y(c.l),col,3);g.fillStyle=col;g.fillRect(x(i)-7,y(Math.max(c.o,c.c)),14,Math.max(3,Math.abs(y(c.o)-y(c.c))))});
   [[7,Y,34],[14,'#38bdf8',242],[28,'#ff4fc3',452]].forEach(([n,col,lx])=>{
     const v=sma(closes,n).slice(-52);
@@ -195,7 +202,7 @@ function chart(){
 function beep(){if(!audio)return;const o=audio.createOscillator(),v=audio.createGain();v.gain.value=.1;o.frequency.value=720;o.connect(v);v.connect(audio.destination);o.start();o.stop(audio.currentTime+.25)}
 function connect(){
   ws=new WebSocket('wss://stream.bybit.com/v5/public/linear');let ping;
-  ws.onopen=()=>{ws.send(JSON.stringify({op:'subscribe',args:[`kline.5.${SYM}`,`tickers.${SYM}`]}));ping=setInterval(()=>ws.send('{"op":"ping"}'),20000);load()};
+  ws.onopen=()=>{ws.send(JSON.stringify({op:'subscribe',args:[`kline.1.${SYM}`,`tickers.${SYM}`]}));ping=setInterval(()=>ws.send('{"op":"ping"}'),20000);load()};
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);if(!m.topic)return;lastTick=Date.now();
     if(m.topic.startsWith('kline')){
@@ -206,8 +213,8 @@ function connect(){
     }else if(m.data.lastPrice){
       price=+m.data.lastPrice;
       if(pos){
-        if((price-pos.sl)*pos.d<=0){close(pos.sl,m5.at(-1).t,'STOP');beep()}
-        else if((price-pos.tp)*pos.d>=0){close(pos.tp,m5.at(-1).t,'TP');beep()}
+        if((price-pos.sl)*pos.d<=0){close(pos.sl,live?.t??m1.at(-1).t,'STOP',Date.now());show();beep()}
+        else if((price-pos.tp)*pos.d>=0){close(pos.tp,live?.t??m1.at(-1).t,'TP',Date.now());show();beep()}
       }
     }
   };
