@@ -153,6 +153,9 @@ function evaluate(history){
   const bull=hh+hl+(m5>0)+(m15>0)+(rsi>52)+impB,bear=lh+ll+(m5<0)+(m15<0)+(rsi<48)+impS;
   const trend=bull>=4&&bull>bear?1:bear>=4&&bear>bull?-1:0;
   const upRev=bull>=3&&(impS||rsi<50||(lh&&ll)),dnRev=bear>=3&&(impB||rsi>50||(hh&&hl));
+  // Publish the trend reading independently so consolidation can veto entries
+  // without silencing the trend engine's market observation.
+  window.NYX_WISEST_TREND={trend,m1,m5,m15,strong:max(bull,bear)>=5,upRev,dnRev};
   const nearS=a.c-lo(1,C.sr)<=atr*.45,nearR=hi(1,C.sr)-a.c<=atr*.45;
   const score=(d,p,div,ob,fvg,sw,brk,near,rsiOk,candle)=>
     (m1===d?2:0)+(m5===d?.75:0)+(trend===d?1.5:0)+(m15===d?.5:0)+(p?2:0)+(rsiOk?1:0)+(div?1:0)+(ob?1.25:0)+(fvg?.75:0)+(sw?1:0)+(brk?.75:0)+(near?1:0)+(candle&&m1===d?.5:0);
@@ -168,7 +171,8 @@ function evaluate(history){
   const msg=upRev&&trend>=0?['WAIT','⚠️ Uptrend may be reversing']:dnRev&&trend<=0?['WAIT','⚠️ Downtrend may be reversing']:trend>0?['BUY','▲ '+strong+'Uptrend detected by the Wisest Engine']:trend<0?['SELL','▼ '+strong+'Downtrend detected by the Wisest Engine']:['WAIT','Ranging market. Waiting.'];
   $('react').className=msg[0];$('react').textContent=msg[1];
   const arrow=d=>d>0?'Up':d<0?'Down':'Flat';
-  rows('info',[['M5 / M15 / H1',[m1,m5,m15].map(arrow).join(' / ')],['1. Structure / liquidity',[obB||obS?'order block':'',fvgB||fvgS?'FVG':'',sweepB||sweepS?'sweep':'',brkB||brkS?'breakout':''].filter(Boolean).join(', ')||'none'],['2. Candles',doji?'doji':names],['3. Confirmation',side||'wait'],['4. Trend engine',arrow(trend)],['Buy / sell score',f(bs)+' / '+f(ss)],['Confirmations (need 2)',bc+' / '+sc],['RSI / ATR',f(rsi)+' / '+f(atr)],['Support / resistance',f(lo(1,C.sr))+' / '+f(hi(1,C.sr))]]);
+  window.NYX_WISEST_INFO=[['M5 / M15 / H1',[m1,m5,m15].map(arrow).join(' / ')],['1. Structure / liquidity',[obB||obS?'order block':'',fvgB||fvgS?'FVG':'',sweepB||sweepS?'sweep':'',brkB||brkS?'breakout':''].filter(Boolean).join(', ')||'none'],['2. Candles',doji?'doji':names],['3. Confirmation',side||'wait'],['4. Trend engine',arrow(trend)],['Buy / sell score',f(bs)+' / '+f(ss)],['Confirmations (need 2)',bc+' / '+sc],['RSI / ATR',f(rsi)+' / '+f(atr)],['Support / resistance',f(lo(1,C.sr))+' / '+f(hi(1,C.sr))]];
+  rows('info',window.NYX_WISEST_INFO);
   if(side&&(!active||active.side!==side))signal(side,atr,buy?bs:ss,names);
 }
 function signal(side,atr,score,names){
@@ -220,7 +224,7 @@ function draw(){
     g.fillStyle='#777';if(i%15===0)g.fillText(new Date(c.t*1000).toTimeString().slice(0,5),x(i),740);
     if(i===a.length-1||start+i<400)return;
     const m=mark(start+i),changed=prev&&m.trend!==prev.trend;
-    const text=m.side||(changed&&m.trend?(m.trend>0?'▲UP':'▼DOWN'):'');
+    const text=m.stop?'':(m.side||(changed&&m.trend?(m.trend>0?'▲UP':'▼DOWN'):''));
     if(text){
       const up=m.side?m.side==='BUY':m.trend>0,w=g.measureText(text).width+8,ly=up?min(y(c.l)+8,690):max(y(c.h)-32,40),lx=min(x(i)-w/2,625-w);
       g.fillStyle=up?'#20b26c':'#ef454a';
@@ -362,22 +366,40 @@ evaluate=function(history){
 
   if(history){
     if(!result) return result;
+    // Keep the trend value for chart intelligence; only veto the trade side.
     return state.active
-      ? {...result,side:null,trend:0,stop:true}
+      ? {...result,side:null,stop:true}
       : {...result,stop:false};
   }
 
+  const watch=window.NYX_WISEST_TREND||{trend:0,m1:0,m5:0,m15:0,strong:false,upRev:false,dnRev:false};
+  const direction=watch.trend>0?'UP':watch.trend<0?'DOWN':'NO CONFIRMED TREND';
+  const arrow=d=>d>0?'Up':d<0?'Down':'Flat';
   if(state.active){
+    // Consolidation owns entry permission, not trend detection.
+    $('sig').className='WAIT';
+    $('sig').textContent='STOP';
     $('react').className='WAIT';
-    $('react').textContent='🛑 STOP — Wisest Engine confirms sideways consolidation';
-    rows('info',[
-      ['M5 / M15 / H1','WAIT / WAIT / WAIT'],
-      ['1. Structure / liquidity','Sideways range confirmed'],
-      ['2. Candles','Multi-candle confirmation'],
-      ['3. Confirmation','WAIT — 🛑 STOP'],
-      ['4. Trend engine','Blocked during consolidation'],
-      ['Wisest Consolidation','🛑 STOP · '+state.confirmations+'/3 confirmations']
-    ]);
+    $('react').textContent='🛑 STOP — CONSOLIDATION DETECTED · Trend engine still sees '+direction;
+    const info=(window.NYX_WISEST_INFO||[]).map(r=>r.slice());
+    const set=(label,value)=>{const row=info.find(r=>r[0]===label);if(row)row[1]=value;else info.push([label,value]);};
+    set('3. Confirmation','WAIT — 🛑 STOP');
+    set('4. Trend engine',direction+(watch.strong?' · strong':'')+' (still monitoring)');
+    set('Wisest Consolidation','🛑 ACTIVE · '+state.confirmations+'/3 confirmations');
+    set('Trade permission','🛑 STOP — no new UP/DOWN entry');
+    rows('info',info);
+  }else{
+    // With no consolidation veto, display the confirmed trend direction.
+    if(!active){
+      $('sig').className=watch.trend>0?'BUY':watch.trend<0?'SELL':'WAIT';
+      $('sig').textContent=watch.trend>0?'UP':watch.trend<0?'DOWN':'WAIT';
+    }
+    // Preserve the original message unless a clear trend direction is available.
+    const info=(window.NYX_WISEST_INFO||[]).map(r=>r.slice());
+    const set=(label,value)=>{const row=info.find(r=>r[0]===label);if(row)row[1]=value;else info.push([label,value]);};
+    set('Trade permission','OPEN — consolidation not detected');
+    set('Wisest Consolidation','CLEAR — no STOP');
+    rows('info',info);
   }
   return result;
 };
