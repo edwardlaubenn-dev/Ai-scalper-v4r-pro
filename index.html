@@ -251,15 +251,15 @@ function evaluate(history){
   const upRev=bull>=3&&(impS||rsi<50||(lh&&ll)),dnRev=bear>=3&&(impB||rsi>50||(hh&&hl));
   const nearS=a.c-lo(1,C.sr)<=atr*.45,nearR=hi(1,C.sr)-a.c<=atr*.45;
   const score=(d,p,div,ob,fvg,sw,brk,near,rsiOk,candle)=>
-    (m1===d?2:0)+(m5===d?.75:0)+(trend===d?1.5:0)+(m15===d?.5:0)+(p?2:0)+(rsiOk?1:0)+(div?1:0)+(ob?1.25:0)+(fvg?.75:0)+(sw?1:0)+(brk?.75:0)+(near?1:0)+(candle&&m1===d?.5:0);
+    (m1===d?2:0)+(m5===d?.75:0)+(rawTrend===d?1.5:0)+(m15===d?.5:0)+(p?2:0)+(rsiOk?1:0)+(div?1:0)+(ob?1.25:0)+(fvg?.75:0)+(sw?1:0)+(brk?.75:0)+(near?1:0)+(candle&&m1===d?.5:0);
   const bs=score(1,bullPat,divB,obB,fvgB,sweepB,brkB,nearS,rsi>50&&rsi<68,up(a));
   const ss=score(-1,bearPat,divS,obS,fvgS,sweepS,brkS,nearR,rsi<50&&rsi>32,dn(a));
   const bc=bullPat+obB+fvgB+sweepB+brkB+divB,sc=bearPat+obS+fvgS+sweepS+brkS+divS;
-  /* Existing BUY/SELL rules and settings remain intact. The only added gate is:
-     pause signals during detected consolidation, unless a confirmed breakout exists. */
-  const rangeBlocked=consolidating&&!breakout;
-  let buy=bs>=C.minScore&&bs>ss&&m1>0&&bullPat&&trend>0&&!dnRev&&bc>=2&&!sweepS&&!obS&&!brkS&&rsi<70&&!rangeBlocked;
-  let sell=ss>=C.minScore&&ss>bs&&m1<0&&bearPat&&trend<0&&!upRev&&sc>=2&&!sweepB&&!obB&&!brkB&&rsi>30&&!rangeBlocked;
+  /* Keep the consolidation state separate from directional entry eligibility.
+     The displayed trend remains Flat in a range, but the original BUY/SELL
+     confirmations still use the underlying directional trend and full score rules. */
+  let buy=bs>=C.minScore&&bs>ss&&m1>0&&bullPat&&rawTrend>0&&!dnRev&&bc>=2&&!sweepS&&!obS&&!brkS&&rsi<70;
+  let sell=ss>=C.minScore&&ss>bs&&m1<0&&bearPat&&rawTrend<0&&!upRev&&sc>=2&&!sweepB&&!obB&&!brkB&&rsi>30;
   if(doji)buy=sell=false;
   const side=buy?'BUY':sell?'SELL':null,result={side,atr,score:buy?bs:ss,trend,strong:max(bull,bear)>=5,consolidating,breakout};
   result.stopMark=detectStop(done,atr);
@@ -267,7 +267,9 @@ function evaluate(history){
   latestAnalysis={trend,side,stopMark:result.stopMark,consolidating,breakout};
   const strong=max(bull,bear)>=5?'Strong ':'';
   let msg;
-  if(consolidating&&!breakout)msg=['WAIT','Consolidating market. Waiting for a confirmed breakout.'];
+  if(side==='BUY')msg=['BUY',consolidating?'▲ BUY confirmed by entry rules while range filter keeps Trend Flat':'▲ '+strong+'Uptrend detected by the Wisest Engine'];
+  else if(side==='SELL')msg=['SELL',consolidating?'▼ SELL confirmed by entry rules while range filter keeps Trend Flat':'▼ '+strong+'Downtrend detected by the Wisest Engine'];
+  else if(consolidating&&!breakout)msg=['WAIT','Consolidating market. Waiting for a confirmed setup.'];
   else if(upRev&&trend>=0)msg=['WAIT','⚠️ Uptrend may be reversing'];
   else if(dnRev&&trend<=0)msg=['WAIT','⚠️ Downtrend may be reversing'];
   else if(trend>0)msg=['BUY','▲ '+strong+'Uptrend detected by the Wisest Engine'];
