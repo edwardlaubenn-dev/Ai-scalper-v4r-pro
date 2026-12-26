@@ -351,6 +351,16 @@ function wisestConsolidation(done) {
 const nyxOriginalEvaluate=evaluate;
 const nyxOriginalSignal=signal;
 const nyxOriginalDraw=draw;
+const nyxOriginalShow=show;
+
+// Trade-management refreshes must not overwrite a consolidation STOP display.
+show=function(){
+  nyxOriginalShow();
+  if(wisestConsolidation(liveCandles.slice(0,-1)).active){
+    $('sig').className='WAIT';
+    $('sig').textContent='STOP';
+  }
+};
 
 // Override only the entry gate: consolidation blocks new signals, not open trades.
 signal=function(side,atr,score,names){
@@ -386,17 +396,32 @@ evaluate=function(history){
     set('3. Confirmation','WAIT — 🛑 STOP');
     set('4. Trend engine',direction+(watch.strong?' · strong':'')+' (still monitoring)');
     set('Wisest Consolidation','🛑 ACTIVE · '+state.confirmations+'/3 confirmations');
-    set('Trade permission','🛑 STOP — no new UP/DOWN entry');
+    set('Final trade signal','STOP — no new BUY/SELL entry');
+    set('Trade permission','🛑 STOP — block new BUY/SELL entries; manage any open trade');
     rows('info',info);
   }else{
-    // With no consolidation veto, display the confirmed trend direction.
-    if(!active){
-      $('sig').className=watch.trend>0?'BUY':watch.trend<0?'SELL':'WAIT';
-      $('sig').textContent=watch.trend>0?'UP':watch.trend<0?'DOWN':'WAIT';
+    // Direction is market context only. BUY/SELL are the final entry signals.
+    // If no valid entry setup exists, show WAIT rather than UP/DOWN.
+    const finalSide = result && (result.side==='BUY' || result.side==='SELL')
+      ? result.side : null;
+    const displayedSide = active ? active.side : finalSide;
+    $('sig').className=displayedSide || 'WAIT';
+    $('sig').textContent=displayedSide || 'WAIT';
+
+    $('react').className=displayedSide || 'WAIT';
+    if(active){
+      $('react').textContent='ACTIVE '+active.side+' POSITION · Trend watch: '+direction;
+    }else if(finalSide){
+      $('react').textContent=finalSide+' CONFIRMED · Wisest Trend: '+direction+' · Entry conditions passed';
+    }else{
+      $('react').textContent='NO ENTRY YET · Trend watch: '+direction+' · Waiting for BUY/SELL confirmation';
     }
-    // Preserve the original message unless a clear trend direction is available.
+
     const info=(window.NYX_WISEST_INFO||[]).map(r=>r.slice());
     const set=(label,value)=>{const row=info.find(r=>r[0]===label);if(row)row[1]=value;else info.push([label,value]);};
+    set('3. Confirmation',displayedSide || 'WAIT — entry conditions not met');
+    set('4. Trend engine',direction+(watch.strong?' · strong':'')+' (market direction only)');
+    set('Final trade signal',finalSide || (active ? 'ACTIVE '+active.side : 'WAIT'));
     set('Trade permission','OPEN — consolidation not detected');
     set('Wisest Consolidation','CLEAR — no STOP');
     rows('info',info);
