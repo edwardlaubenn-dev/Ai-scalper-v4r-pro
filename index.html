@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NYX BTC Elite Scalper V4R.7</title>
+<title>NYX BTC Elite Scalper V4R.8</title>
 <style>
 :root{color-scheme:dark;--bg:#050b18;--ink:#fff;--mute:#b7c4d8;--line:#24406b;--gold:#ffd23f;--buy:#2dff6a;--sell:#ff3b3b}
 *{box-sizing:border-box}body{margin:0 auto;max-width:520px;padding:16px;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
@@ -26,7 +26,7 @@ ul{padding-left:18px}#react{border:2px solid var(--line);border-radius:10px;padd
 </style>
 </head>
 <body>
-<h1>👑 NYX BTC Elite Scalper V4R.7</h1>
+<h1>👑 NYX BTC Elite Scalper V4R.8</h1>
 <small>Live price (BTC/USD)</small><div id="price">–</div><div id="status">Connecting…</div>
 <div class="statusgrid">
  <div class="statusbox"><small>MARKET DIRECTION</small><b id="direction" class="blue">WAIT</b></div>
@@ -125,27 +125,46 @@ function wisestEngine(a){
  return {direction,marketReason,consolidation,rangeReason,rangeCandidate:compact8||compact12||compact18};
 }
 function advanceState(r,state){
- // Range entry is confirmed over two closed candles. Once inside a range,
- // do not restore UP/DOWN until two strong directional expansion candles agree.
+ // A range WARNING is not a veto. The first qualifying closed candle must
+ // still be allowed to advance/confirm a genuine trend. Only the SECOND
+ // consecutive qualifying closed candle confirms consolidation and blocks
+ // both market direction (UP/DOWN) and entries (BUY/SELL).
  if(r.consolidation){
   state.rangeCount=(state.rangeCount||0)+1;
-  state.candidate=0;state.candidateCount=0;state.breakoutCount=0;
-  if(state.rangeCount>=2){state.inRange=true;state.trend=0;}
+  if(state.rangeCount>=2){
+   state.inRange=true;
+   state.trend=0;
+   state.candidate=0;
+   state.candidateCount=0;
+   state.breakoutCount=0;
+  }else if(!state.inRange){
+   // Early warning: keep the trend confirmation counter alive.
+   if(r.trend!==0){
+    if(state.candidate===r.trend)state.candidateCount=(state.candidateCount||0)+1;
+    else{state.candidate=r.trend;state.candidateCount=1;}
+    if(state.candidateCount>=2)state.trend=r.trend;
+   }
+  }
  }else{
   state.rangeCount=0;
   if(state.inRange){
+   // A confirmed range can only be released by two strong directional
+   // expansion closes. Until then all directions and entries remain blocked.
    if(r.trend!==0&&r.directionalExpansion){
     if(state.candidate===r.trend)state.breakoutCount=(state.breakoutCount||0)+1;
     else{state.candidate=r.trend;state.breakoutCount=1;}
-    if(state.breakoutCount>=2){state.inRange=false;state.trend=r.trend;state.candidate=0;state.candidateCount=0;}
+    if(state.breakoutCount>=2){
+     state.inRange=false;state.trend=r.trend;
+     state.candidate=0;state.candidateCount=0;state.breakoutCount=0;
+    }
    }else{state.candidate=0;state.breakoutCount=0;}
   }else if(r.trend!==0){
-   if(state.candidate===r.trend)state.candidateCount++;else{state.candidate=r.trend;state.candidateCount=1;}
+   if(state.candidate===r.trend)state.candidateCount=(state.candidateCount||0)+1;
+   else{state.candidate=r.trend;state.candidateCount=1;}
    if(state.candidateCount>=2)state.trend=r.trend;
   }else{state.candidate=0;state.candidateCount=0;}
  }
- // Only a two-closed-candle confirmed range vetoes direction and entries.
- // A first range reading is an early warning; it does not erase a valid UP/DOWN.
+ // Early warning never vetoes UP/DOWN. Only state.inRange does.
  const blocked=!!state.inRange;
  const side=blocked?null:(state.trend===1&&r.rawSide==='BUY'?'BUY':state.trend===-1&&r.rawSide==='SELL'?'SELL':null);
  return {side,market:blocked?'WAIT':state.trend>0?'UP':state.trend<0?'DOWN':'WAIT',
@@ -206,12 +225,16 @@ function evaluate(history){
  const reversalDown=(m1<0&&m5<=0&&weakeningBuy)||(bearScore>=4&&m1<0);
  const reversalUp=(m1>0&&m5>=0&&weakeningSell)||(bullScore>=4&&m1>0);
  const marketWisest=wisestEngine({done,m1,m5,m15,bullScore,bearScore,rsi,atr,emaGap,emaDrift,r12,r18,bullStructure,bearStructure,overlap8});
- let trend=consolidation?0:marketWisest.direction==='UP'?1:marketWisest.direction==='DOWN'?-1:0;
+ // Preserve the Wisest directional read during an EARLY range warning.
+ // The shared state machine applies the veto only after two closed-candle range confirmations.
+ let trend=marketWisest.direction==='UP'?1:marketWisest.direction==='DOWN'?-1:0;
  const expansionScore=trend>0?bullScore:bearScore;
  const strongExpansion=directionalExpansion(trend,expansionScore);
  // Entry requires confirmed direction, sufficient score and candle confirmation.
- const buy=!consolidation&&trend===1&&bullScore>=6&&bullPattern&&m1>0&&rsi<70&&!reversalDown;
- const sell=!consolidation&&trend===-1&&bearScore>=6&&bearPattern&&m1<0&&rsi>30&&!reversalUp;
+ // Early range warning does not suppress raw entries; advanceState() applies
+ // the entry veto only after the second consecutive range confirmation.
+ const buy=trend===1&&bullScore>=6&&bullPattern&&m1>0&&rsi<70&&!reversalDown;
+ const sell=trend===-1&&bearScore>=6&&bearPattern&&m1<0&&rsi>30&&!reversalUp;
  const rawSide=buy?'BUY':sell?'SELL':null;
  let side=history?rawSide:null;
  const result={side,rawSide,atr,score:buy?bullScore:bearScore,trend,strong:max(bullScore,bearScore)>=6,consolidation,
@@ -223,8 +246,8 @@ function evaluate(history){
  engine.lastProcessedBar=last.t;
  const decision=advanceState(result,engine);
  side=decision.side;result.side=side;result.market=decision.market;result.action=decision.action;result.inRange=decision.inRange;
- let message=decision.inRange?'CONFIRMED CONSOLIDATION · UP/DOWN and entries paused':decision.rangePending?'POSSIBLE CONSOLIDATION · checking one more closed candle':decision.market==='WAIT'?'MIXED MARKET · waiting for directional agreement':decision.market==='UP'?'▲ Confirmed uptrend · monitor for fresh BUY':'▼ Confirmed downtrend · monitor for fresh SELL';
- let action=decision.action,reason=decision.inRange?'Wisest Consolidation Analysis confirmed the range on two closed-candle checks. UP, DOWN, BUY and SELL are blocked until a confirmed breakout.':decision.rangePending?'First range check detected. Direction remains active unless the next closed candle confirms consolidation.':decision.market==='WAIT'?'Wisest Market Analysis found mixed or insufficient directional evidence. Waiting for a confirmed trend.':'Trend remains valid. Consolidation has not been confirmed, so the market direction remains available.';
+ let message=decision.inRange?'CONFIRMED CONSOLIDATION · UP/DOWN and entries paused':decision.rangePending?'EARLY RANGE WARNING · UP/DOWN analysis continues':decision.market==='WAIT'?'MIXED MARKET · waiting for directional agreement':decision.market==='UP'?'▲ Confirmed uptrend · monitor for fresh BUY':'▼ Confirmed downtrend · monitor for fresh SELL';
+ let action=decision.action,reason=decision.inRange?'Wisest Consolidation Analysis confirmed the range on two closed-candle checks. UP, DOWN, BUY and SELL are blocked until a confirmed breakout.':decision.rangePending?'Early warning only. Direction confirmation continues; only a second consecutive range candle can block UP/DOWN and entries.':decision.market==='WAIT'?'Wisest Market Analysis found mixed or insufficient directional evidence. Waiting for a confirmed trend.':'Trend remains valid. Consolidation has not been confirmed, so the market direction remains available.';
  if(!active&&engine.trend===0&&!decision.inRange)action='IDLE';
  if(active){
   const weakening=active.d>0?weakeningBuy:weakeningSell,reverse=active.d>0?reversalDown:reversalUp;
@@ -237,7 +260,7 @@ function evaluate(history){
  $('wiseMarketReason').textContent=decision.inRange?'Consolidation confirmed: UP and DOWN are both suppressed until a confirmed breakout.':decision.rangePending?'Possible consolidation detected; direction remains available until the second closed-candle confirmation.':marketWisest.marketReason;
  $('wiseRange').textContent=decision.inRange?'CONFIRMED':(decision.rangePending||marketWisest.rangeCandidate)?'EARLY WARNING':'CLEAR';
  $('wiseRange').className=decision.inRange?'yellow':(decision.rangePending||marketWisest.rangeCandidate)?'yellow':'blue';
- $('wiseRangeReason').textContent=decision.inRange?'Confirmed range. Direction and new entries are blocked; two directional expansion closes are required to release.':decision.rangePending?'First range confirmation observed. Monitoring the next closed candle; UP/DOWN are not vetoed yet.':marketWisest.rangeReason;
+ $('wiseRangeReason').textContent=decision.inRange?'Confirmed range. Direction and new entries are blocked; two directional expansion closes are required to release.':decision.rangePending?'Early warning only: trend analysis continues. UP/DOWN remain available until a second consecutive closed candle confirms consolidation.':marketWisest.rangeReason;
  $('direction').textContent=decision.market;$('direction').className=decision.market==='UP'?'green':decision.market==='DOWN'?'red':'blue';
  $('stopAction').textContent=action;$('stopAction').className=action==='STOP'?'red':action==='PROTECT'?'yellow':action==='IDLE'?'blue':'green';
  $('marketCondition').textContent=decision.inRange?'CONSOLIDATION':decision.rangePending?'RANGE CHECK':decision.market==='UP'?'TREND UP':decision.market==='DOWN'?'TREND DOWN':'WAIT';
