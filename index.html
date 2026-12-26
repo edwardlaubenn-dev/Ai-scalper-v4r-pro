@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NYX BTC Elite Scalper</title>
+<title>NYX BTC V4R Elite Scalper</title>
 <style>
 :root{color-scheme:dark;--bg:#050b18;--panel:#07152a;--mute:#b7c4d8;--line:#24406b;--blue:#168fff;--gold:#ffd23f;--buy:#2dff6a;--sell:#ff3b3b}
 *{box-sizing:border-box}
@@ -144,17 +144,24 @@ function evaluate(history){
     const pc=cl[cl.length-C.atr+i-1];
     return s+max(c.h,pc)-min(c.l,pc);
   },0)/C.atr;
-  const m1=Math.sign(ema(cl,C.fast).pop()-ema(cl,C.slow).pop()),m5=htf(done,300);
+  const ef=ema(cl,C.fast).pop(),es=ema(cl,C.slow).pop(),m1=Math.sign(ef-es),m5=htf(done,300),m15=htf(done,900);
+  /* sideways: tight range going nowhere, unless a strong candle breaks out */
+  const rec=done.slice(-12),prior=done.slice(-13,-1);
+  const range=max(...rec.map(c=>c.h))-min(...rec.map(c=>c.l));
+  const path=rec.reduce((s,c,i)=>i?s+abs(c.c-rec[i-1].c):0,0);
+  const eff=path?abs(a.c-rec[0].c)/path:0;
+  const brokeOut=abs(a.c-a.o)>=atr*.55&&(a.c>max(...prior.map(c=>c.h))||a.c<min(...prior.map(c=>c.l)));
+  const flat=!brokeOut&&range<=atr*4.8&&eff<=.28&&abs(ef-es)<=atr*.55;
   const {H,L}=swings(done);
   const hh=H[0]>H[1],hl=L[0]>L[1],lh=H[0]<H[1],ll=L[0]<L[1];
-  const trend=hh&&hl?1:lh&&ll?-1:a.c>H[0]&&m1>0?1:a.c<L[0]&&m1<0?-1:0;
+  const trend=flat?0:hh&&hl?1:lh&&ll?-1:a.c>H[0]&&m1>0?1:a.c<L[0]&&m1<0?-1:0;
   const clamp=d=>min(max(d,atr*C.minStop),atr*C.maxStop);
   const upStop=a.c-clamp(a.c-(min(L[0]??a.l,a.l)-atr*C.pad));
   const dnStop=a.c+clamp(max(H[0]??a.h,a.h)+atr*C.pad-a.c);
   const up=a.c>a.o,dn=a.c<a.o;
   const engB=up&&b.c<b.o&&a.c>=b.o,engS=dn&&b.c>b.o&&a.c<=b.o;
   const brkB=a.c>b.h,brkS=a.c<b.l,doji=abs(a.c-a.o)<=(a.h-a.l)*C.doji;
-  const score=(d,eng,brk,rsiOk)=>(m1===d?1.5:0)+(trend===d?1.5:0)+(m5===d?.5:0)+(eng?1:0)+(brk?1:0)+(rsiOk?.5:0);
+  const score=(d,eng,brk,rsiOk)=>(m1===d?1.5:0)+(trend===d?1.5:0)+(m5===d?.5:0)+(m15===d?.5:0)+(eng?1:0)+(brk?1:0)+(rsiOk?.5:0);
   const buy=!doji&&up&&trend>0&&(engB||brkB)&&rsi<75&&score(1,engB,brkB,rsi>50)>=C.minScore;
   const sell=!doji&&dn&&trend<0&&(engS||brkS)&&rsi>25&&score(-1,engS,brkS,rsi<50)>=C.minScore;
   const side=buy?'BUY':sell?'SELL':null;
@@ -164,8 +171,8 @@ function evaluate(history){
   latest=res;
   const tags=[hh?'HH':lh?'LH':'',hl?'HL':ll?'LL':''].filter(Boolean).join(' + ')||'No swings';
   $('react').textContent=side?side+' now. Stop '+f(res.sl)
-    :trend?word(trend)+' trend ('+tags+'). Stop '+f(trend>0?upStop:dnStop):'No clear trend. Wait.';
-  const info=[['M1 / M5',word(m1)+' / '+word(m5)],['Structure',tags],
+    :trend?word(trend)+' trend ('+tags+'). Stop '+f(trend>0?upStop:dnStop):flat?'Consolidation. No UP or DOWN, wait.':'No clear trend. Wait.';
+  const info=[['M1 / M5 / M15',[m1,m5,m15].map(word).join(' / ')],['Structure',tags],
     ['Candle',engB?'Bull engulfing':engS?'Bear engulfing':brkB?'Break up':brkS?'Break down':'None'],
     ['Signal',side||'WAIT'],['Wisest Engine',word(trend)]];
   $('info').innerHTML=[0,1].map(r=>'<tr>'+info.map(x=>'<td>'+x[r]+'</td>').join('')+'</tr>').join('');
