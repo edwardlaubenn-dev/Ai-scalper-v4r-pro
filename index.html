@@ -76,7 +76,7 @@ small{color:var(--mute)}
 </header>
 <div id="react" class="WAIT">Wisest Engine is reading the market…</div>
 <table id="info"></table>
-<div class="section-label">Live M5 candles</div>
+<div class="section-label">Live M1 candles</div>
 <div class="chart-wrap"><canvas id="chart" width="1120" height="620"></canvas></div>
 <table id="trade"></table>
 <div class="bottom-panel">
@@ -91,7 +91,7 @@ small{color:var(--mute)}
     <div class="bottom-label">Trend: <strong id="bottomTrend">Flat</strong></div>
   </div>
   <div>
-    <div class="bottom-label" style="text-align:center">Next M5 close in</div>
+    <div class="bottom-label" style="text-align:center">Next M1 close in</div>
     <div id="countdown">--:--</div>
   </div>
 </div>
@@ -114,7 +114,7 @@ const f=v=>Number(v).toFixed(2);
 async function loadHistory(pages=5){
   let end=Date.now(),all=[];
   for(let n=0;n<pages;n++){
-    const url='https://api.bybit.com/v5/market/kline?category=linear&symbol='+SYM+'&interval=5&limit=1000&end='+end;
+    const url='https://api.bybit.com/v5/market/kline?category=linear&symbol='+SYM+'&interval=1&limit=1000&end='+end;
     const response=await fetch(url);
     if(!response.ok)throw new Error('Bybit HTTP '+response.status);
     const j=await response.json();
@@ -153,7 +153,7 @@ async function connect(){
     ws=new WebSocket('wss://stream.bybit.com/v5/public/linear');
     ws.onopen=()=>{
       $('status').textContent='Live connection established. Bybit BTCUSDT.';
-      ws.send(JSON.stringify({op:'subscribe',args:['kline.5.BTCUSDT']}));
+      ws.send(JSON.stringify({op:'subscribe',args:['kline.1.BTCUSDT']}));
     };
     ws.onmessage=e=>{
       try{
@@ -199,7 +199,7 @@ function onKline(k){
   }
   track(livePrice);
   $('price').textContent=f(livePrice);
-  $('status').textContent='Live from Bybit. Next M5 close in '+max(0,Math.round(c.t+300-Date.now()/1000))+'s';
+  $('status').textContent='Live from Bybit. Next M1 close in '+max(0,Math.round(c.t+60-Date.now()/1000))+'s';
   renderBottom();
   draw();
 }
@@ -217,7 +217,7 @@ function rsiSeries(a,n){
 function htf(done,sec){
   const bars=new Map();
   done.forEach(c=>bars.set(c.t-c.t%sec,c.c));
-  const end=done[done.length-1].t+300;
+  const end=done[done.length-1].t+60;
   const a=[...bars].filter(([t])=>t+sec<=end).map(x=>x[1]);
   if(a.length<C.slow)return 0;
   return Math.sign(ema(a,C.fast).pop()-ema(a,C.slow).pop());
@@ -270,7 +270,7 @@ function evaluate(history){
     return s+max(c.h,pc)-min(c.l,pc);
   },0)/C.atr;
   const fastEma=ema(closes,C.fast).pop(),slowEma=ema(closes,C.slow).pop();
-  const m1=Math.sign(fastEma-slowEma),m5=htf(done,900),m15=htf(done,3600);
+  const m1=Math.sign(fastEma-slowEma),m5=htf(done,300),m15=htf(done,900);
   const hi=(a,b)=>max(...r.slice(a,b+1).map(c=>c.h));
   const lo=(a,b)=>min(...r.slice(a,b+1).map(c=>c.l));
   const [,a,b,c]=r;
@@ -342,7 +342,7 @@ function evaluate(history){
   $('react').textContent=msg[1];
   const arrow=d=>d>0?'Up':d<0?'Down':'Flat';
   rows('info',[
-    ['M5 / M15 / H1',[m1,m5,m15].map(arrow).join(' / ')],
+    ['M1 / M5 / M15',[m1,m5,m15].map(arrow).join(' / ')],
     ['1. Structure / liquidity',[obB||obS?'OB':'',fvgB||fvgS?'FVG':'',sweepB||sweepS?'Sweep':'',brkB||brkS?'Breakout':''].filter(Boolean).join(', ')||'None'],
     ['2. Candles',doji?'Doji':names],
     ['3. Confirmation',side||'WAIT'],
@@ -397,7 +397,7 @@ function renderBottom(){
   $('bottomTrend').textContent=tr>0?'Up':tr<0?'Down':'Flat';
   $('bottomTrend').style.color=tr>0?'var(--buy)':tr<0?'var(--sell)':'var(--mute)';
   const last=liveCandles[liveCandles.length-1];
-  const seconds=last?max(0,Math.round(last.t+300-Date.now()/1000)):0;
+  const seconds=last?max(0,Math.round(last.t+60-Date.now()/1000)):0;
   $('countdown').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
 }
 function rows(id,data){
@@ -545,7 +545,7 @@ renderBottom=()=>{
   if(active)$('bottomSignal').textContent=(active.d>0?'▲ ':'▼ ')+active.side+' Signal';
   if(livePrice!=null)$('price').textContent=livePrice.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const last=liveCandles[liveCandles.length-1];
-  const s=last?max(0,Math.round(last.t+300-Date.now()/1000)):0;
+  const s=last?max(0,Math.round(last.t+60-Date.now()/1000)):0;
   $('countdown').textContent=s<60?s+'s':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 };
 
